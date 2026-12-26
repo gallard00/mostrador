@@ -19,17 +19,19 @@ export type CashCountState = { errors?: CashCountErrors; message?: string };
 export type SaleState = {
   errors?: SaleErrors;
   message?: string;
-  registered?: { id: string; total: number };
+  /** Lo que se cobró y lo que quedó fiado. */
+  registered?: { id: string; collected: number; credited: number };
 };
 
 const TRY_AGAIN = "No pudimos guardar el cambio. Probá de nuevo en un momento.";
 const UNIQUE_VIOLATION = "23505";
 
-/** Los errores que levantan las funciones de la base (ver las migraciones de Caja y Productos). */
+/** Los errores que levantan las funciones de la base (ver las migraciones de Caja, Productos y Fiado). */
 const MESSAGE_BY_CODE: Record<string, string> = {
   MC001: "La caja ya está cerrada.",
   MC002: "Ese cliente ya no está en la lista. Elegí otro o cobrá sin cliente.",
   MC003: "Un producto ya no está en la lista. Sacalo de la venta y probá de nuevo.",
+  MC004: "Elegí a quién le fiás.",
 };
 
 export async function openSession(
@@ -73,7 +75,15 @@ export async function registerSale(
   revalidateCaja(slug);
   if (error) return { message: describeError(error) };
 
-  return { registered: { id, total: addMoney(...sale.payments.map(({ amount }) => amount)) } };
+  const sumAmounts = (payments: typeof sale.payments) =>
+    addMoney(...payments.map(({ amount }) => amount));
+  return {
+    registered: {
+      id,
+      collected: sumAmounts(sale.payments.filter(({ method }) => method !== "fiado")),
+      credited: sumAmounts(sale.payments.filter(({ method }) => method === "fiado")),
+    },
+  };
 }
 
 export async function voidSale(slug: string, saleId: string): Promise<{ message?: string }> {

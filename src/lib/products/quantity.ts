@@ -31,6 +31,13 @@ export function formatQuantity(quantity: number, unit: ProductUnit) {
   return unit === "kilo" ? `${number} kg` : number;
 }
 
+type SoldItem = { name: string; unit: ProductUnit; quantity: number };
+
+/** "2 Leche, 0,25 kg Queso" */
+export function describeItems(items: readonly SoldItem[]) {
+  return items.map(({ name, unit, quantity }) => `${formatQuantity(quantity, unit)} ${name}`).join(", ");
+}
+
 /** "$ 1.500" o "$ 12.000 el kilo" */
 export function formatPrice(price: number, unit: ProductUnit) {
   return unit === "kilo" ? `${formatMoney(price)} el kilo` : formatMoney(price);

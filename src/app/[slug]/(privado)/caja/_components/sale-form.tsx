@@ -4,13 +4,13 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 
 import { CartEditor } from "@/app/[slug]/(privado)/caja/_components/cart-editor";
-import { MethodPicker } from "@/app/[slug]/(privado)/caja/_components/method-picker";
 import type { SaleState } from "@/app/[slug]/(privado)/caja/actions";
 import { cartTotal, type CartLine } from "@/app/[slug]/(privado)/caja/cart";
 import { parseSale, type SaleErrors } from "@/app/[slug]/(privado)/caja/schema";
 import { CustomerPicker } from "@/components/customer-picker";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
+import { MethodPicker } from "@/components/method-picker";
 import { MoneyInput } from "@/components/money-input";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { useValidatedForm } from "@/components/use-validated-form";
 import type { CustomerListItem } from "@/lib/customers/queries";
 import { addMoney, formatMoney, parseMoney, toMoneyText } from "@/lib/money";
+import type { PaymentMethod } from "@/lib/payments/methods";
 import type { ProductListItem } from "@/lib/products/queries";
 
 type SaleFormProps = {
@@ -27,9 +28,11 @@ type SaleFormProps = {
   customers: readonly CustomerListItem[];
   /** Lo mismo con Productos: sin ninguno, se vende solo por monto. */
   products: readonly ProductListItem[];
+  /** Los medios que se ofrecen. Incluye "fiado" si el negocio usa ese módulo. */
+  methods: readonly PaymentMethod[];
 };
 
-export function SaleForm({ action, customers, products }: SaleFormProps) {
+export function SaleForm({ action, customers, products, methods }: SaleFormProps) {
   const { state, pending, errors, message, handleSubmit } = useValidatedForm(
     action,
     {},
@@ -44,21 +47,18 @@ export function SaleForm({ action, customers, products }: SaleFormProps) {
         key={registered?.id}
         customers={customers}
         products={products}
+        methods={methods}
         errors={errors}
+        message={message}
+        pending={pending}
         focusFirst={!!registered}
       />
-
-      {message && <FormMessage>{message}</FormMessage>}
-
-      <SubmitButton pending={pending} pendingLabel="Cobrando…">
-        Cobrar
-      </SubmitButton>
 
       <p role="status" className="text-center font-medium text-primary empty:hidden">
         {registered && !pending && !errors && !message && (
           <>
             <Check className="mr-1 inline size-5 align-text-bottom" aria-hidden />
-            Cobraste {formatMoney(registered.total)}
+            {describeRegistered(registered)}
           </>
         )}
       </p>
@@ -66,21 +66,39 @@ export function SaleForm({ action, customers, products }: SaleFormProps) {
   );
 }
 
-type SaleFieldsProps = {
-  customers: readonly CustomerListItem[];
-  products: readonly ProductListItem[];
+/** "Cobraste $ 1.000 y fiaste $ 500" */
+function describeRegistered({ collected, credited }: NonNullable<SaleState["registered"]>) {
+  if (credited === 0) return `Cobraste ${formatMoney(collected)}`;
+  if (collected === 0) return `Fiaste ${formatMoney(credited)}`;
+  return `Cobraste ${formatMoney(collected)} y fiaste ${formatMoney(credited)}`;
+}
+
+type SaleFieldsProps = Omit<SaleFormProps, "action"> & {
   errors?: SaleErrors;
+  message?: string;
+  pending: boolean;
   /** Después de cobrar, para seguir con la venta que viene. */
   focusFirst: boolean;
 };
 
-function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps) {
+function SaleFields({
+  customers,
+  products,
+  methods,
+  errors,
+  message,
+  pending,
+  focusFirst,
+}: SaleFieldsProps) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [amount, setAmount] = useState("");
   const [secondAmount, setSecondAmount] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("efectivo");
+  const [secondMethod, setSecondMethod] = useState<PaymentMethod | null>(null);
   const [isSplit, setIsSplit] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
+  const isCredit = method === "fiado" || secondMethod === "fiado";
   const productsTotal = cartTotal(cart);
   const charged = addMoney(
     parseMoney(amount) ?? 0,
@@ -104,6 +122,7 @@ function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps
 
   function toggleSplit() {
     setIsSplit((current) => !current);
+    setSecondMethod(null);
     if (productsTotal > 0) setAmount(toMoneyText(productsTotal));
     setSecondAmount("");
   }
@@ -136,7 +155,9 @@ function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps
       <MethodPicker
         name="method"
         legend="¿Cómo te paga?"
-        defaultMethod="efectivo"
+        methods={methods}
+        defaultMethod={method}
+        onChange={setMethod}
         error={errors?.method}
       />
 
@@ -155,6 +176,8 @@ function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps
           <MethodPicker
             name="secondMethod"
             legend="¿Y esta parte?"
+            methods={methods}
+            onChange={setSecondMethod}
             error={errors?.secondMethod}
           />
           <p className="text-lg font-semibold">
@@ -169,13 +192,22 @@ function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps
         </p>
       )}
 
+      {(showDetails || isCredit) && customers.length > 0 && (
+        <CustomerPicker
+          customers={customers}
+          label={isCredit ? "¿A quién le fiás?" : undefined}
+          error={errors?.customerId}
+        />
+      )}
+      {isCredit && customers.length === 0 && (
+        <p className="text-sm text-destructive">
+          Para fiar, primero cargá a la persona en Clientes.
+        </p>
+      )}
       {showDetails && (
-        <>
-          {customers.length > 0 && <CustomerPicker customers={customers} />}
-          <FormField name="description" label="Detalle" error={errors?.description}>
-            {(field) => <Input {...field} autoComplete="off" placeholder="Pan y leche" />}
-          </FormField>
-        </>
+        <FormField name="description" label="Detalle" error={errors?.description}>
+          {(field) => <Input {...field} autoComplete="off" placeholder="Pan y leche" />}
+        </FormField>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -188,6 +220,12 @@ function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps
           </Button>
         )}
       </div>
+
+      {message && <FormMessage>{message}</FormMessage>}
+
+      <SubmitButton pending={pending} pendingLabel="Guardando…">
+        {method === "fiado" && !isSplit ? "Fiar" : "Cobrar"}
+      </SubmitButton>
     </>
   );
 }

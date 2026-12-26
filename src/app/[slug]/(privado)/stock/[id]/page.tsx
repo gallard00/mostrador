@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 
 import { QuantityForm } from "@/app/[slug]/(privado)/stock/_components/quantity-form";
 import { addStock, countStock, setMinimum } from "@/app/[slug]/(privado)/stock/actions";
@@ -7,6 +6,7 @@ import { isLow, REASON_LABEL, type StockProduct } from "@/app/[slug]/(privado)/s
 import { manifest } from "@/app/[slug]/(privado)/stock/manifest";
 import { getStock, listMovements } from "@/app/[slug]/(privado)/stock/queries";
 import { BackLink } from "@/components/back-link";
+import { Collapsible } from "@/components/collapsible";
 import { ResetOnVisit } from "@/components/reset-on-visit";
 import { formatDateTime } from "@/lib/dates";
 import { requireModule } from "@/lib/organizations/membership";
@@ -107,18 +107,5 @@ async function CountedProduct({ slug, product, level }: CountedProductProps) {
         </section>
       )}
     </>
-  );
-}
-
-type CollapsibleProps = { title: string; open?: boolean; children: ReactNode };
-
-function Collapsible({ title, open, children }: CollapsibleProps) {
-  return (
-    <details open={open} className="rounded-lg border bg-card">
-      <summary className="cursor-pointer rounded-lg p-4 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-        {title}
-      </summary>
-      <div className="px-4 pb-4">{children}</div>
-    </details>
   );
 }

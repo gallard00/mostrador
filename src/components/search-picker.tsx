@@ -13,6 +13,7 @@ type SearchPickerProps<Item> = {
   label: string;
   items: readonly Item[];
   emptyMessage: string;
+  error?: string;
   autoFocus?: boolean;
   onSelect: (item: Item) => void;
   /** Lo que va a la derecha del nombre. */
@@ -25,6 +26,7 @@ export function SearchPicker<Item extends { id: string; name: string }>({
   label,
   items,
   emptyMessage,
+  error,
   autoFocus,
   onSelect,
   renderAside,
@@ -36,7 +38,7 @@ export function SearchPicker<Item extends { id: string; name: string }>({
 
   return (
     <div>
-      <FormField name={name} label={label}>
+      <FormField name={name} label={label} error={error}>
         {(field) => (
           <Input
             {...field}

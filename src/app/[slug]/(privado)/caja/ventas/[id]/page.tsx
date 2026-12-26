@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 
 import { voidSale } from "@/app/[slug]/(privado)/caja/actions";
 import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
-import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import { getSale } from "@/app/[slug]/(privado)/caja/queries";
 import { BackLink } from "@/components/back-link";
 import { ConfirmForm } from "@/components/confirm-form";
@@ -10,6 +9,7 @@ import { ResetOnVisit } from "@/components/reset-on-visit";
 import { formatDateTime } from "@/lib/dates";
 import { formatMoney, multiplyMoney } from "@/lib/money";
 import { requireModule } from "@/lib/organizations/membership";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import { formatQuantity } from "@/lib/products/quantity";
 
 export default async function SalePage({ params }: PageProps<"/[slug]/caja/ventas/[id]">) {
@@ -25,8 +25,15 @@ export default async function SalePage({ params }: PageProps<"/[slug]/caja/venta
   // La misma regla que void_sale() aplica en la base.
   const canVoid = organization.role === "admin" && !closedAt && !sale.voided_at;
 
-  const returnsStock =
-    sale.sale_items.length > 0 && organization.enabledModules.includes("stock");
+  const consequences = [
+    "Deja de sumar en la caja y queda marcada como anulada.",
+    sale.sale_items.length > 0 &&
+      organization.enabledModules.includes("stock") &&
+      "Los productos vuelven al stock.",
+    sale.payments.some(({ method }) => method === "fiado") &&
+      "Lo que le fiaste se descuenta de lo que debe.",
+    "No se puede deshacer.",
+  ];
 
   return (
     <div className="mx-auto max-w-xl">
@@ -66,7 +73,7 @@ export default async function SalePage({ params }: PageProps<"/[slug]/caja/venta
             <ConfirmForm
               action={voidSale.bind(null, slug, sale.id)}
               label="Anular venta"
-              question={`Deja de sumar en la caja y queda marcada como anulada. ${returnsStock ? "Los productos vuelven al stock. " : ""}No se puede deshacer.`}
+              question={consequences.filter(Boolean).join(" ")}
               confirmLabel="Sí, anular"
             />
           </ResetOnVisit>

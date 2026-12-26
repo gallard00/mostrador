@@ -97,6 +97,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"credit_movements": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"customer_id": string,"description": string | null,"id": string,"method": Database["public"]['Enums']["payment_method"] | null,"organization_id": string,"reason": Database["public"]['Enums']["credit_reason"],"sale_id": string | null,"session_id": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"organization_id": string,"reason": Database["public"]['Enums']["credit_reason"],"sale_id"?: string | null,"session_id"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"description"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"] | null,"organization_id"?: string,"reason"?: Database["public"]['Enums']["credit_reason"],"sale_id"?: string | null,"session_id"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_movements_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_movements_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_movements_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: true
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_movements_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"customers": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"name": string,"notes": string | null,"organization_id": string,"phone": string | null
@@ -405,7 +443,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_stock":
+            "add_credit":
+{ Args: { "p_amount": number,"p_customer_id": string,"p_description"?: string }; Returns: undefined
+                           },
+"add_stock":
 { Args: { "p_product_id": string,"p_quantity": number }; Returns: undefined
                            },
 "book_appointment":
@@ -424,6 +465,11 @@ isOneToOne: false
 "booking_slots":
 { Args: { "p_service_id": string,"p_slug": string }; Returns: {
               "starts_at": string
+            }[]
+                           },
+"cash_session_credit_payments":
+{ Args: { "p_session_id": string }; Returns: {
+              "amount": number,"method": Database["public"]['Enums']["payment_method"]
             }[]
                            },
 "cash_session_payments":
@@ -447,6 +493,20 @@ isOneToOne: false
                            },
 "create_organization":
 { Args: { "p_business_type": Database["public"]['Enums']["business_type"],"p_module_keys": (string)[],"p_name": string,"p_owner_id": string,"p_slug": string }; Returns: string
+                           },
+"credit_total":
+{ Args: { "p_organization_id": string }; Returns: number
+                           },
+"customer_balance":
+{ Args: { "p_customer_id": string }; Returns: number
+                           },
+"customer_balances":
+{ Args: { "p_organization_id": string }; Returns: {
+              "balance": number,"customer_id": string,"name": string
+            }[]
+                           },
+"register_credit_payment":
+{ Args: { "p_amount": number,"p_customer_id": string,"p_method": Database["public"]['Enums']["payment_method"] }; Returns: undefined
                            },
 "register_sale":
 { Args: { "p_customer_id"?: string,"p_description"?: string,"p_items"?: Json,"p_organization_id": string,"p_payments": Json }; Returns: string
@@ -490,12 +550,15 @@ isOneToOne: false
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_organization_id": string }; Returns: undefined
                            },
+"void_credit_movement":
+{ Args: { "p_movement_id": string }; Returns: undefined
+                           },
 "void_sale":
 { Args: { "p_sale_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "appointment_status": "pendiente"|"confirmado"|"cancelado"|"cumplido","business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido","payment_method": "efectivo"|"transferencia"|"qr"|"debito"|"credito","product_unit": "unidad"|"kilo","stock_reason": "venta"|"anulacion"|"ingreso"|"conteo"
+            "appointment_status": "pendiente"|"confirmado"|"cancelado"|"cumplido","business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","credit_reason": "venta"|"anotado"|"pago","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido","payment_method": "efectivo"|"transferencia"|"qr"|"debito"|"credito"|"fiado","product_unit": "unidad"|"kilo","stock_reason": "venta"|"anulacion"|"ingreso"|"conteo"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -611,7 +674,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "appointment_status": ["pendiente", "confirmado", "cancelado", "cumplido"],"business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"],"payment_method": ["efectivo", "transferencia", "qr", "debito", "credito"],"product_unit": ["unidad", "kilo"],"stock_reason": ["venta", "anulacion", "ingreso", "conteo"]
+            "appointment_status": ["pendiente", "confirmado", "cancelado", "cumplido"],"business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"credit_reason": ["venta", "anotado", "pago"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"],"payment_method": ["efectivo", "transferencia", "qr", "debito", "credito", "fiado"],"product_unit": ["unidad", "kilo"],"stock_reason": ["venta", "anulacion", "ingreso", "conteo"]
           }
         }
 } as const

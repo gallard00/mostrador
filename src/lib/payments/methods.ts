@@ -9,6 +9,10 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   qr: "QR",
   debito: "Débito",
   credito: "Crédito",
+  fiado: "Fiado",
 };
 
 export const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABEL) as PaymentMethod[];
+
+/** Los medios con los que entra plata. Lo fiado queda a pagar. */
+export const MONEY_METHODS = PAYMENT_METHODS.filter((method) => method !== "fiado");

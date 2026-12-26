@@ -1,11 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import type { SaleListItem } from "@/app/[slug]/(privado)/caja/queries";
 import { formatTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { formatQuantity } from "@/lib/products/quantity";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
+import { describeItems } from "@/lib/products/quantity";
 import { cn } from "@/lib/utils";
 
 type SalesListProps = { basePath: string; sales: readonly SaleListItem[] };
@@ -43,10 +43,7 @@ export function SalesList({ basePath, sales }: SalesListProps) {
 function describeSale(sale: SaleListItem) {
   const { created_at, payments, customers, description, sale_items } = sale;
   const methods = payments.map(({ method }) => PAYMENT_METHOD_LABEL[method]).join(" y ");
-  const items = sale_items
-    .map(({ name, unit, quantity }) => `${formatQuantity(quantity, unit)} ${name}`)
-    .join(", ");
-  return [formatTime(created_at), methods, customers?.name, items, description]
+  return [formatTime(created_at), methods, customers?.name, describeItems(sale_items), description]
     .filter(Boolean)
     .join(" · ");
 }
