@@ -15,7 +15,7 @@ cp .env.example .env.local  # pegar las dos claves ahí
 npm run dev                 # http://localhost:3000
 ```
 
-Para usar el proyecto de la nube en lugar de la base local, poné su URL y su clave publishable en `.env.local`.
+Para usar el proyecto de la nube en lugar de la base local, poné su URL y sus dos claves en `.env.local`.
 
 | Comando | Qué hace |
 | --- | --- |
