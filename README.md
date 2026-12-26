@@ -167,6 +167,15 @@ Como no hay sesión, la seguridad por fila no tiene a quién darle permiso. En l
 
 Se ofrecen horarios desde dentro de una hora hasta 30 días. Un mismo teléfono puede tener hasta 3 turnos sin confirmar. No hay otro freno para reservas falsas: si aparecen, el dueño puede apagar las reservas online en **Turnos > Horarios y link**.
 
+### Cómo funcionan los Reportes
+
+No tienen tablas: las funciones `report_*` suman lo que guardan Caja, Productos y Turnos, como un `@Query` con `SUM` y `GROUP BY` en un repositorio. Corren con los permisos de quien pregunta, no con `security definer`, así que un reporte nunca muestra más de lo que esa persona puede ver en las tablas.
+
+- Los días son los de Buenos Aires, y una venta anulada no suma.
+- Cada período se compara con los mismos días del anterior: del 1 al 26 de diciembre, con el 1 al 26 de noviembre.
+- Una venta cuenta en el día en que se cobró, aunque la caja se haya abierto el día anterior.
+- Cada pantalla muestra solo lo de los módulos prendidos.
+
 ### Agregar la tabla de un módulo
 
 Las tablas nuevas nacen sin permisos para la app: hay que darlos a mano, siempre junto con la seguridad por fila.

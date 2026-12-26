@@ -5,7 +5,7 @@ const UTC_OFFSET = "-03:00";
 
 const time = new Intl.DateTimeFormat("es-AR", { timeZone, timeStyle: "short", hourCycle: "h23" });
 const weekday = new Intl.DateTimeFormat("es-AR", { timeZone, weekday: "short" });
-const day = new Intl.DateTimeFormat("es-AR", { timeZone, day: "numeric", month: "numeric" });
+const shortDay = new Intl.DateTimeFormat("es-AR", { timeZone, day: "numeric", month: "numeric" });
 
 /** "18:45" */
 export function formatTime(timestamp: string) {
@@ -15,7 +15,7 @@ export function formatTime(timestamp: string) {
 /** "sáb 26/12 a las 18:45" */
 export function formatDateTime(timestamp: string) {
   const date = new Date(timestamp);
-  return `${weekday.format(date)} ${day.format(date)} a las ${time.format(date)}`;
+  return `${weekday.format(date)} ${shortDay.format(date)} a las ${time.format(date)}`;
 }
 
 // Un día se guarda como texto, "2026-12-28", y no como Date: un Date es un instante, y el
@@ -60,7 +60,21 @@ export function toTimestamp(day: string, time: string) {
 
 /** "lunes 28 de diciembre" */
 export function formatDay(day: string) {
-  return longDay.format(new Date(toTimestamp(day, "12:00"))).replace(",", "");
+  return longDay.format(noonOf(day)).replace(",", "");
+}
+
+function noonOf(day: string) {
+  return new Date(toTimestamp(day, "12:00"));
+}
+
+/** "28/12" */
+export function formatShortDay(day: string) {
+  return shortDay.format(noonOf(day));
+}
+
+/** "lun" */
+export function formatWeekday(day: string) {
+  return weekday.format(noonOf(day));
 }
 
 /** 90 → "1 h 30 min" */

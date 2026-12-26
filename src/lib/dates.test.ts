@@ -6,7 +6,9 @@ import {
   formatDateTime,
   formatDay,
   formatDuration,
+  formatShortDay,
   formatTime,
+  formatWeekday,
   isDay,
   toTimestamp,
 } from "@/lib/dates";
@@ -21,6 +23,8 @@ test("el día es el de Buenos Aires", () => {
   expect(dayOf(toTimestamp("2026-12-26", "00:00"))).toBe("2026-12-26");
   expect(formatTime(toTimestamp("2026-12-26", "09:30"))).toBe("09:30");
   expect(formatDay("2026-12-28")).toBe("lunes 28 de diciembre");
+  expect(formatShortDay("2026-12-28")).toBe("28/12");
+  expect(formatWeekday("2026-12-28")).toBe("lun");
 });
 
 test("sumar días pasa de mes y de año", () => {
