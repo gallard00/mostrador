@@ -22,9 +22,9 @@ export default async function OrganizationHomePage({ params }: PageProps<"/[slug
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-card p-4 text-lg font-medium transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex min-h-28 flex-col items-center justify-center gap-3 rounded-lg border border-primary/40 bg-card p-4 text-center text-lg font-medium text-primary transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <Icon className="size-7 text-primary" aria-hidden />
+                <Icon className="size-7" aria-hidden />
                 {label}
               </Link>
             </li>
