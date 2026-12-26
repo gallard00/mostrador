@@ -9,7 +9,7 @@ export const LIST_LIMIT = 200;
 const SESSION_COLUMNS =
   "id, opened_at, opening_amount, closed_at, expected_amount, counted_amount, difference";
 const SALE_COLUMNS =
-  "id, session_id, total, description, created_at, voided_at, customers(name), payments(method, amount)";
+  "id, session_id, total, description, created_at, voided_at, customers(name), payments(method, amount), sale_items(product_id, name, unit, unit_price, quantity)";
 
 /** La caja abierta del negocio, o null si está cerrada. */
 export async function getOpenSession(organizationId: string) {

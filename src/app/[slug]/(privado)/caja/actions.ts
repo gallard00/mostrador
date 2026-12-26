@@ -25,10 +25,11 @@ export type SaleState = {
 const TRY_AGAIN = "No pudimos guardar el cambio. Probá de nuevo en un momento.";
 const UNIQUE_VIOLATION = "23505";
 
-/** Los errores que levantan las funciones de la base (ver la migración de Caja). */
+/** Los errores que levantan las funciones de la base (ver las migraciones de Caja y Productos). */
 const MESSAGE_BY_CODE: Record<string, string> = {
   MC001: "La caja ya está cerrada.",
   MC002: "Ese cliente ya no está en la lista. Elegí otro o cobrá sin cliente.",
+  MC003: "Un producto ya no está en la lista. Sacalo de la venta y probá de nuevo.",
 };
 
 export async function openSession(
@@ -66,6 +67,7 @@ export async function registerSale(
     p_payments: sale.payments,
     p_customer_id: sale.customerId,
     p_description: sale.description,
+    p_items: sale.items.map(({ productId, quantity }) => ({ product_id: productId, quantity })),
   });
   // También si falla: si otra persona cerró la caja, la pantalla pasa a mostrarla cerrada.
   revalidateCaja(slug);

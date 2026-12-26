@@ -16,7 +16,7 @@ test("una venta simple lleva solo monto y medio de pago", () => {
   const sale = parseSale(
     form({ amount: "1.500", method: "efectivo", customerId: "", description: " " }),
   );
-  expect(sale.data).toEqual({ payments: [{ method: "efectivo", amount: 1500 }] });
+  expect(sale.data).toEqual({ items: [], payments: [{ method: "efectivo", amount: 1500 }] });
 });
 
 test("una venta se puede cobrar con dos medios distintos", () => {
@@ -32,6 +32,20 @@ test("una venta se puede cobrar con dos medios distintos", () => {
   expect(
     parseSale(form({ ...split, secondAmount: "", secondMethod: "qr" })).errors?.secondAmount,
   ).toMatch(/Escribí el monto/);
+});
+
+test("una venta puede llevar productos, cada uno con su cantidad", () => {
+  const productId = "a1000000-0000-0000-0000-000000000000";
+  const sell = (quantity: string) => {
+    const formData = form({ amount: "1.500", method: "efectivo" });
+    formData.append("productId", productId);
+    formData.append("quantity", quantity);
+    return parseSale(formData);
+  };
+
+  expect(sell("0,250").data?.items).toEqual([{ productId, quantity: 0.25 }]);
+  expect(sell("").errors?.items).toMatch(/cuánto pesa/);
+  expect(sell("0").errors?.items).toMatch(/cuánto pesa/);
 });
 
 test("no se vende por cero, pero la caja puede abrir o cerrar en cero", () => {

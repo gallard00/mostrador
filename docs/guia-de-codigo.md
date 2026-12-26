@@ -58,7 +58,7 @@ En TypeScript muchos patrones no necesitan clases: una función reemplaza a una 
 | Adapter | Conectar dos cosas que no encajan | `createClient()` en `src/lib/supabase/server.ts` traduce las cookies de Next a lo que espera Supabase |
 | Proxy | Controlar o guardar el acceso sin que se note | `src/proxy.ts` antes de cada página, y `cache()` en `getCurrentUser`, que recuerda la respuesta durante el request |
 | Command | Un pedido con todos sus datos, separado de quien lo ejecuta | Las Server Actions: el formulario manda un `FormData` y no sabe qué pasa después |
-| Observer | Avisar de un cambio sin conocer a quién le interesa | El trigger `sync_module_dependencies`, que prende y apaga las dependencias de un módulo |
+| Observer | Avisar de un cambio sin conocer a quién le interesa | El trigger `sync_module_dependencies`, que prende y apaga las dependencias de un módulo, y `take_sold_stock`, que descuenta el stock sin que Caja lo sepa |
 | Factory Method | Crear objetos sin que quien los usa sepa cuáles son | `buildMenu()` recibe los módulos activos y devuelve los ítems de sus manifiestos. El manifiesto cumple el papel de una clase `@Configuration` |
 | Composite | Tratar igual a una pieza y a un grupo | El árbol de componentes de React |
 | Facade, en la base | Una operación que toca varias tablas | `create_organization`, `register_sale` y `close_cash_session`: una función de Postgres por operación |
@@ -70,7 +70,6 @@ En TypeScript muchos patrones no necesitan clases: una función reemplaza a una 
 | Strategy | Medios de pago en Caja, si cada uno calcula distinto | `Record<PaymentMethod, (total) => ...>`. TypeScript avisa si falta uno |
 | State | Turnos: pendiente, confirmado, cancelado, cumplido | Una tabla con las transiciones permitidas, controlada en Postgres. Clases por estado, solo si cada uno suma mucha lógica |
 | Prototype | Plantillas de módulos por rubro | Una lista fija por rubro que se copia y se edita en el alta |
-| Facade | Venta con descuento de stock | Una función de Postgres por operación. Corre completa o no corre, como un método `@Transactional` |
 | Template Method | Varias Server Actions que repiten validar, verificar permiso, ejecutar y responder | Una función que recibe el paso que cambia. Recién cuando haya tres iguales |
 | Decorator | Sumar algo a muchas acciones, como un registro de auditoría | Una función que envuelve a otra y respeta su firma, como un aspecto de Spring AOP |
 | Mediator | Un formulario donde los campos dependen entre sí, como la venta | El estado vive en el formulario y los campos solo avisan. Con mucho estado, `useReducer` |
@@ -92,6 +91,8 @@ En TypeScript muchos patrones no necesitan clases: una función reemplaza a una 
 
 - `validate()` (`src/lib/forms.ts`) aplica un esquema de Zod y devuelve los datos o un error por campo.
 - `useValidatedForm()` (`src/components`) valida en el celular, envía a la Server Action y junta los errores de los dos lados.
+- `SearchableList` es la lista con buscador de Clientes, Productos y Stock. `ChoicePicker` son las opciones que se eligen con un toque.
+- Las cantidades se leen con `parseQuantity()` y se muestran con `formatQuantity()`, según el producto se venda por unidad o por kilo.
 - Los montos se escriben en `MoneyInput`, se leen con `parseMoney()` y se muestran con `formatMoney()`. Las fechas, con `src/lib/dates.ts`, que usa la hora de Buenos Aires.
 
 ## Reglas que no se negocian

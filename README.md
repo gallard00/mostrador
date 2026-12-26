@@ -102,7 +102,10 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 
 | `customers` | Clientes | Sus miembros, con Clientes activo | Los mismos |
 | `cash_sessions` | Cada caja, desde que se abre hasta que se cierra | Sus miembros, con Caja activo | Se abre directo; se cierra con `close_cash_session` |
-| `sales` y `payments` | Ventas y cómo se cobró cada una | Sus miembros, con Caja activo | Solo `register_sale` y `void_sale` |
+| `sales`, `payments` y `sale_items` | Ventas, cómo se cobró cada una y qué productos llevó | Sus miembros, con Caja activo | Solo `register_sale` y `void_sale` |
+| `products` | Productos y su precio, por unidad o por kilo | Sus miembros, con Productos activo | Los mismos |
+| `stock_levels` | Cuánto hay de cada producto | Sus miembros, con Stock activo | `count_stock`, `add_stock` y las ventas; el aviso de poco stock, directo |
+| `stock_movements` | Por qué cambió cada cantidad | Sus miembros, con Stock activo | Se escribe sola con cada cambio |
 
 El superadmin ve completas las cuatro primeras, pero no los datos de los módulos (ventas, clientes) de un negocio al que no pertenece.
 
@@ -114,11 +117,21 @@ Activar un módulo activa los que necesita, y desactivarlo desactiva los que dep
 
 Las ventas no se pueden escribir directo en la tabla: pasan por funciones de Postgres, que son como un `@Service` con `@Transactional`. Cada una verifica el permiso adentro y corre completa o no corre.
 
-- **Vender** (`register_sale`) guarda la venta y sus cobros en la caja abierta. El total es la suma de los cobros y la hace la base.
+- **Vender** (`register_sale`) guarda la venta, sus cobros y sus productos en la caja abierta. El total es la suma de los cobros y la hace la base. Puede no coincidir con los productos: hay descuentos y cosas sin cargar.
 - **Anular** (`void_sale`) la marca como anulada y deja de sumar. Solo el dueño, y solo con la caja abierta.
 - **Cerrar** (`close_cash_session`) guarda el efectivo que tenía que haber, el que se contó y la diferencia. Después no cambia más.
 
 Vender y cerrar bloquean la fila de la caja (`for share` y `for update`, como un `@Lock` de JPA): si alguien cobra mientras otro cierra, la venta entra antes del cierre o se rechaza, pero nunca queda afuera de la cuenta. Un índice único impide que un negocio tenga dos cajas abiertas.
+
+### Cómo se descuenta el stock
+
+Caja no sabe que Stock existe. Dos triggers escuchan las ventas, como un `@EventListener` de Spring, y corren en la misma transacción: si algo falla, no queda ni la venta ni el descuento.
+
+- **Al vender**, `take_sold_stock` descuenta cada producto que lleva stock. Uno que nunca se contó se vende igual y no descuenta nada.
+- **Al anular**, `return_voided_stock` devuelve exactamente lo que esa venta había descontado.
+- **El stock puede quedar negativo.** Si el producto está en el mostrador se tiene que poder vender, aunque la cuenta esté mal. La pantalla avisa que hay que contar de nuevo.
+
+Cada venta toca los productos siempre en el mismo orden. Así dos ventas a la vez con los mismos productos esperan su turno en lugar de trabarse (un *deadlock*).
 
 ### Agregar la tabla de un módulo
 

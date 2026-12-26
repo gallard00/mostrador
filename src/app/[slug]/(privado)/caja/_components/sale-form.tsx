@@ -3,9 +3,11 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 
+import { CartEditor } from "@/app/[slug]/(privado)/caja/_components/cart-editor";
 import { CustomerPicker } from "@/app/[slug]/(privado)/caja/_components/customer-picker";
 import { MethodPicker } from "@/app/[slug]/(privado)/caja/_components/method-picker";
 import type { SaleState } from "@/app/[slug]/(privado)/caja/actions";
+import { cartTotal, type CartLine } from "@/app/[slug]/(privado)/caja/cart";
 import { parseSale, type SaleErrors } from "@/app/[slug]/(privado)/caja/schema";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
@@ -15,16 +17,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useValidatedForm } from "@/components/use-validated-form";
 import type { CustomerListItem } from "@/lib/customers/queries";
-import { addMoney, formatMoney, parseMoney } from "@/lib/money";
+import { addMoney, formatMoney, parseMoney, toMoneyText } from "@/lib/money";
+import type { ProductListItem } from "@/lib/products/queries";
 
 type SaleFormProps = {
   /** registerSale, con el negocio ya puesto. */
   action: (previous: SaleState, formData: FormData) => Promise<SaleState>;
   /** Vacío si el negocio no usa Clientes o todavía no cargó ninguno. */
   customers: readonly CustomerListItem[];
+  /** Lo mismo con Productos: sin ninguno, se vende solo por monto. */
+  products: readonly ProductListItem[];
 };
 
-export function SaleForm({ action, customers }: SaleFormProps) {
+export function SaleForm({ action, customers, products }: SaleFormProps) {
   const { state, pending, errors, message, handleSubmit } = useValidatedForm(
     action,
     {},
@@ -38,8 +43,9 @@ export function SaleForm({ action, customers }: SaleFormProps) {
       <SaleFields
         key={registered?.id}
         customers={customers}
+        products={products}
         errors={errors}
-        focusAmount={!!registered}
+        focusFirst={!!registered}
       />
 
       {message && <FormMessage>{message}</FormMessage>}
@@ -62,18 +68,57 @@ export function SaleForm({ action, customers }: SaleFormProps) {
 
 type SaleFieldsProps = {
   customers: readonly CustomerListItem[];
+  products: readonly ProductListItem[];
   errors?: SaleErrors;
-  focusAmount: boolean;
+  /** Después de cobrar, para seguir con la venta que viene. */
+  focusFirst: boolean;
 };
 
-function SaleFields({ customers, errors, focusAmount }: SaleFieldsProps) {
+function SaleFields({ customers, products, errors, focusFirst }: SaleFieldsProps) {
+  const [cart, setCart] = useState<CartLine[]>([]);
   const [amount, setAmount] = useState("");
   const [secondAmount, setSecondAmount] = useState("");
   const [isSplit, setIsSplit] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
+  const productsTotal = cartTotal(cart);
+  const charged = addMoney(
+    parseMoney(amount) ?? 0,
+    isSplit ? (parseMoney(secondAmount) ?? 0) : 0,
+  );
+
+  // El monto lo ponen los productos, pero se puede cambiar: un descuento, algo sin cargar.
+  function changeCart(lines: CartLine[]) {
+    const total = cartTotal(lines);
+    setCart(lines);
+    setAmount(total > 0 ? toMoneyText(total) : "");
+    setSecondAmount("");
+  }
+
+  function changeAmount(text: string) {
+    setAmount(text);
+    // Con dos medios, el segundo monto es lo que falta para llegar al total.
+    const rest = addMoney(productsTotal, -(parseMoney(text) ?? 0));
+    if (isSplit && productsTotal > 0) setSecondAmount(rest > 0 ? toMoneyText(rest) : "");
+  }
+
+  function toggleSplit() {
+    setIsSplit((current) => !current);
+    if (productsTotal > 0) setAmount(toMoneyText(productsTotal));
+    setSecondAmount("");
+  }
+
   return (
     <>
+      {products.length > 0 && (
+        <CartEditor
+          products={products}
+          lines={cart}
+          onChange={changeCart}
+          error={errors?.items}
+          autoFocus={focusFirst}
+        />
+      )}
       <FormField
         name="amount"
         label={isSplit ? "Primer monto" : "¿Cuánto cobrás?"}
@@ -82,9 +127,9 @@ function SaleFields({ customers, errors, focusAmount }: SaleFieldsProps) {
         {(field) => (
           <MoneyInput
             {...field}
-            autoFocus={focusAmount}
+            autoFocus={focusFirst && products.length === 0}
             value={amount}
-            onChange={(event) => setAmount(event.target.value)}
+            onChange={(event) => changeAmount(event.target.value)}
           />
         )}
       </FormField>
@@ -101,7 +146,7 @@ function SaleFields({ customers, errors, focusAmount }: SaleFieldsProps) {
             {(field) => (
               <MoneyInput
                 {...field}
-                autoFocus
+                autoFocus={productsTotal === 0}
                 value={secondAmount}
                 onChange={(event) => setSecondAmount(event.target.value)}
               />
@@ -113,9 +158,15 @@ function SaleFields({ customers, errors, focusAmount }: SaleFieldsProps) {
             error={errors?.secondMethod}
           />
           <p className="text-lg font-semibold">
-            Total: {formatMoney(addMoney(parseMoney(amount) ?? 0, parseMoney(secondAmount) ?? 0))}
+            Total: {formatMoney(charged)}
           </p>
         </>
+      )}
+
+      {productsTotal > 0 && charged !== productsTotal && (
+        <p className="text-sm text-muted-foreground">
+          Los productos suman {formatMoney(productsTotal)}.
+        </p>
       )}
 
       {showDetails && (
@@ -128,7 +179,7 @@ function SaleFields({ customers, errors, focusAmount }: SaleFieldsProps) {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={() => setIsSplit((current) => !current)}>
+        <Button type="button" variant="outline" onClick={toggleSplit}>
           {isSplit ? "Cobrar con un solo medio" : "Cobrar con dos medios"}
         </Button>
         {!showDetails && (
