@@ -65,6 +65,30 @@ El link y la contraseña se muestran una sola vez. Si se pierden, en la página 
 
 **La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para cuentas. Las tablas se escriben con la sesión del superadmin, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production.
 
+## El link de cada negocio
+
+`/la-vid` abre el negocio con ese slug. Todos usan las mismas pantallas: `[slug]` es un parámetro de la ruta, como `@PathVariable`. En `/`, cada usuario va directo a su negocio, o elige si tiene más de uno.
+
+| Quién abre el link | Qué ve |
+| --- | --- |
+| Dueño o empleado | El inicio con sus módulos |
+| Dueño o empleado de un negocio suspendido | El aviso de suspensión |
+| El superadmin, si no es miembro | Un aviso y el acceso al panel |
+| Otro usuario, o un link que no existe | "No encontramos este negocio", igual en los dos casos |
+
+La regla está en `src/lib/organizations/membership-rules.ts`. `requireOrganization(slug)` y `requireModule(slug, clave)` la aplican adentro de cada página y Server Action.
+
+### Agregar un módulo
+
+Cada módulo es una carpeta en `src/app/[slug]/(privado)/`:
+
+- `manifest.ts`: clave, nombre, ícono, dependencias e ítems de menú. Funciona como una clase `@Configuration`: el módulo se declara y la app arma el menú con eso.
+- `layout.tsx`: llama a `requireModule()` y pone el título.
+- `loading.tsx`: lo que se ve mientras carga. Sin él, tocar el menú no responde hasta que contesta la base.
+- `page.tsx`: la pantalla. También llama a `requireModule()`, porque al navegar Next no vuelve a ejecutar el layout.
+
+Después se suma una línea en `_modules/registry.ts` y la fila del catálogo en una migración. Un test controla que el manifiesto y el catálogo coincidan.
+
 ## Tablas y permisos
 
 Las migraciones están en `supabase/migrations`: son como las de Flyway, archivos SQL que corren en orden y no se editan una vez aplicados. Para cambiar algo se crea otra con `npx supabase migration new nombre`, y después se corre `npm run db:reset`, `npm run db:test` y `npm run db:types`.
