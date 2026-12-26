@@ -24,6 +24,8 @@ export function redirectFor(
   { method, pathname, search }: Visit,
   visitor: Visitor,
 ): string | null {
+  if (isPublicPath(pathname)) return null;
+
   if (!visitor) {
     if (pathname === "/login") return null;
     if (pathname === "/") return "/login";
@@ -46,4 +48,9 @@ export function redirectFor(
 
 function isAdminPath(pathname: string) {
   return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+/** Las reservas online de un negocio: /la-vid/reservar. Las usan sus clientes, sin cuenta. */
+function isPublicPath(pathname: string) {
+  return /^\/[^/]+\/reservar$/.test(pathname);
 }

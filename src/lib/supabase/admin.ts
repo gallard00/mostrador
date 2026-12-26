@@ -6,10 +6,13 @@ import { env } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
- * Cliente con la clave secreta: saltea la seguridad por fila. Solo se usa para
- * administrar cuentas (`auth.admin`), y siempre después de `requireSuperadmin()`
- * o de `getCurrentUser()` sobre la propia cuenta. Para leer y escribir tablas está
- * el cliente de `server.ts`, que respeta los permisos de quien ingresó.
+ * Cliente con la clave secreta: saltea la seguridad por fila. Tiene dos usos:
+ * - Administrar cuentas (`auth.admin`), siempre después de `requireSuperadmin()` o de
+ *   `getCurrentUser()` sobre la propia cuenta.
+ * - Las reservas online, donde no hay sesión. Solo llama a las funciones de Postgres de
+ *   esa página, que controlan que el negocio tome reservas.
+ * Para leer y escribir tablas está el cliente de `server.ts`, que respeta los permisos de
+ * quien ingresó.
  */
 export function createAdminClient() {
   // Se lee acá y no en env.ts porque ese archivo también termina en el navegador.

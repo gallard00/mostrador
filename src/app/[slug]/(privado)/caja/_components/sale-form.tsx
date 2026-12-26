@@ -4,11 +4,11 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 
 import { CartEditor } from "@/app/[slug]/(privado)/caja/_components/cart-editor";
-import { CustomerPicker } from "@/app/[slug]/(privado)/caja/_components/customer-picker";
 import { MethodPicker } from "@/app/[slug]/(privado)/caja/_components/method-picker";
 import type { SaleState } from "@/app/[slug]/(privado)/caja/actions";
 import { cartTotal, type CartLine } from "@/app/[slug]/(privado)/caja/cart";
 import { parseSale, type SaleErrors } from "@/app/[slug]/(privado)/caja/schema";
+import { CustomerPicker } from "@/components/customer-picker";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { MoneyInput } from "@/components/money-input";

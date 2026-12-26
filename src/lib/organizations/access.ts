@@ -17,8 +17,3 @@ export function buildAccessMessage(access: OwnerAccess) {
     "La primera vez que ingreses te va a pedir que elijas una contraseña nueva.",
   ].join("\n");
 }
-
-/** Sin número: WhatsApp abre la lista de contactos para elegir a quién mandarlo. */
-export function whatsappShareUrl(message: string) {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
-}
