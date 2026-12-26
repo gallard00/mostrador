@@ -74,16 +74,21 @@ async function OrganizationShell({ children, params }: OrganizationLayoutProps) 
   }
 
   return (
-    <>
+    // El menú es fijo: los espacios de la izquierda y de abajo evitan que tape el contenido.
+    <div className="flex flex-1 flex-col pb-20 lg:pb-0 lg:pl-64">
       <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-5 py-3">
-          <p className="min-w-0 truncate text-lg font-semibold">{organization.name}</p>
+        <div className="mx-auto flex w-full max-w-4xl items-center gap-4 px-5 py-3">
+          <p className="min-w-0 flex-1 truncate text-lg font-semibold lg:text-xl">
+            {organization.name}
+          </p>
+          <p className="hidden min-w-0 truncate text-sm text-muted-foreground lg:block">
+            {user.email}
+          </p>
           <LogoutButton />
         </div>
       </header>
       <MainMenu homeHref={`/${slug}`} items={buildMenu(MODULE_MANIFESTS, organization)} />
-      {/* En el celular el menú queda fijo abajo: el espacio evita que tape el contenido. */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-6 pb-28 md:pb-10">{children}</main>
-    </>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-6 pb-8 lg:pt-8">{children}</main>
+    </div>
   );
 }
