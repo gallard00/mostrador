@@ -1,13 +1,13 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useActionState, useState, type FormEvent } from "react";
 
 import { login, type LoginState } from "@/app/login/actions";
 import { parseLogin, type LoginFieldErrors } from "@/app/login/schema";
 import { FormField } from "@/components/form-field";
+import { FormMessage } from "@/components/form-message";
 import { PasswordInput } from "@/components/password-input";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 
 const initialState: LoginState = { email: "" };
@@ -45,15 +45,12 @@ export function LoginForm({ next }: { next?: string }) {
       </FormField>
 
       {state.message && !pending && !clientErrors && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-          {state.message}
-        </p>
+        <FormMessage>{state.message}</FormMessage>
       )}
 
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending && <LoaderCircle className="animate-spin" />}
-        {pending ? "Ingresando…" : "Ingresar"}
-      </Button>
+      <SubmitButton pending={pending} pendingLabel="Ingresando…">
+        Ingresar
+      </SubmitButton>
     </form>
   );
 }

@@ -85,7 +85,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "create_organization":
+{ Args: { "p_business_type": Database["public"]['Enums']["business_type"],"p_module_keys": (string)[],"p_name": string,"p_owner_id": string,"p_slug": string }; Returns: string
+                           },
+"set_organization_modules":
+{ Args: { "p_module_keys": (string)[],"p_organization_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             "business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido"

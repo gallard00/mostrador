@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { redirectFor } from "@/lib/auth/access-rules";
-import { isSuperadmin } from "@/lib/auth/roles";
+import { isSuperadmin, mustChangePassword } from "@/lib/auth/roles";
 import { env } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -33,7 +33,10 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
-  const visitor = data && { isSuperadmin: isSuperadmin(data.claims) };
+  const visitor = data && {
+    isSuperadmin: isSuperadmin(data.claims),
+    mustChangePassword: mustChangePassword(data.claims),
+  };
   const target = redirectFor({ method: request.method, pathname, search }, visitor);
   if (!target) return response;
 
