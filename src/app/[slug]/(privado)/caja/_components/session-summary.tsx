@@ -1,5 +1,5 @@
 import { describeDifference } from "@/app/[slug]/(privado)/caja/difference";
-import { PAYMENT_METHOD_LABEL } from "@/app/[slug]/(privado)/caja/payment-methods";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import type { CashSession, SessionTotals } from "@/app/[slug]/(privado)/caja/queries";
 import { formatMoney } from "@/lib/money";
 

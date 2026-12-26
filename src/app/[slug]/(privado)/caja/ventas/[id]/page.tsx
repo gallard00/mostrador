@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { voidSale } from "@/app/[slug]/(privado)/caja/actions";
 import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
-import { PAYMENT_METHOD_LABEL } from "@/app/[slug]/(privado)/caja/payment-methods";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import { getSale } from "@/app/[slug]/(privado)/caja/queries";
 import { BackLink } from "@/components/back-link";
 import { ConfirmForm } from "@/components/confirm-form";

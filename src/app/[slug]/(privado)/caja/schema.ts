@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { PAYMENT_METHODS, type PaymentMethod } from "@/app/[slug]/(privado)/caja/payment-methods";
+import { PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments/methods";
 import {
   moneyField,
   positiveMoneyField,

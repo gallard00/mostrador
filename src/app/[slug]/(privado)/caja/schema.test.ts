@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { describeDifference } from "@/app/[slug]/(privado)/caja/difference";
-import { PAYMENT_METHODS } from "@/app/[slug]/(privado)/caja/payment-methods";
+import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { parseCashCount, parseSale } from "@/app/[slug]/(privado)/caja/schema";
 import { formatMoney } from "@/lib/money";
 import { Constants } from "@/lib/supabase/database.types";

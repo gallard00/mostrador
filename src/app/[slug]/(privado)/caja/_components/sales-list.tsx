@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-import { PAYMENT_METHOD_LABEL } from "@/app/[slug]/(privado)/caja/payment-methods";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/methods";
 import type { SaleListItem } from "@/app/[slug]/(privado)/caja/queries";
 import { formatTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";

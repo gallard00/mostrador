@@ -451,6 +451,36 @@ isOneToOne: false
 "register_sale":
 { Args: { "p_customer_id"?: string,"p_description"?: string,"p_items"?: Json,"p_organization_id": string,"p_payments": Json }; Returns: string
                            },
+"report_appointments":
+{ Args: { "p_from": string,"p_organization_id": string,"p_to": string }; Returns: {
+              "booked_count": number,"cancelled_count": number
+            }[]
+                           },
+"report_payments":
+{ Args: { "p_from": string,"p_organization_id": string,"p_to": string }; Returns: {
+              "amount": number,"method": Database["public"]['Enums']["payment_method"]
+            }[]
+                           },
+"report_sales_by_day":
+{ Args: { "p_from": string,"p_organization_id": string,"p_to": string }; Returns: {
+              "day": string,"sales_count": number,"sales_total": number
+            }[]
+                           },
+"report_sales_summary":
+{ Args: { "p_from": string,"p_organization_id": string,"p_to": string }; Returns: {
+              "sales_average": number,"sales_count": number,"sales_total": number
+            }[]
+                           },
+"report_top_products":
+{ Args: { "p_from": string,"p_limit": number,"p_organization_id": string,"p_to": string }; Returns: {
+              "amount": number,"name": string,"product_id": string,"quantity": number,"unit": Database["public"]['Enums']["product_unit"]
+            }[]
+                           },
+"report_top_services":
+{ Args: { "p_from": string,"p_limit": number,"p_organization_id": string,"p_to": string }; Returns: {
+              "booked_count": number,"name": string,"service_id": string
+            }[]
+                           },
 "request_appointment":
 { Args: { "p_name": string,"p_phone": string,"p_service_id": string,"p_slug": string,"p_starts_at": string }; Returns: undefined
                            },
