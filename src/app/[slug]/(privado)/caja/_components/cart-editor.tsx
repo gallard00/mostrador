@@ -2,7 +2,6 @@
 
 import { Minus, Plus, X } from "lucide-react";
 
-import { SearchPicker } from "@/app/[slug]/(privado)/caja/_components/search-picker";
 import {
   addToCart,
   changeQuantity,
@@ -10,6 +9,7 @@ import {
   removeFromCart,
   type CartLine,
 } from "@/app/[slug]/(privado)/caja/cart";
+import { SearchPicker } from "@/components/search-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/money";

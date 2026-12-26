@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
-import { SearchPicker } from "@/app/[slug]/(privado)/caja/_components/search-picker";
+import { SearchPicker } from "@/components/search-picker";
 import { Button } from "@/components/ui/button";
 import type { CustomerListItem } from "@/lib/customers/queries";
 

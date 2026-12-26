@@ -63,7 +63,7 @@ El link y la contraseña se muestran una sola vez. Si se pierden, en la página 
 
 **Primer ingreso.** La cuenta nace con `must_change_password` en `app_metadata`. Mientras esté, `access-rules.ts` y `requireUser()` mandan a `/login/contrasena`.
 
-**La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para cuentas. Las tablas se escriben con la sesión del superadmin, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production.
+**La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para las cuentas y para las [reservas online](#cómo-funcionan-las-reservas-online). Las tablas se escriben con la sesión de quien ingresó, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production; en un preview, que no la tiene, `/la-vid/reservar` no abre.
 
 ## El link de cada negocio
 
@@ -75,6 +75,8 @@ El link y la contraseña se muestran una sola vez. Si se pierden, en la página 
 | Dueño o empleado de un negocio suspendido | El aviso de suspensión |
 | El superadmin, si no es miembro | Un aviso y el acceso al panel |
 | Otro usuario, o un link que no existe | "No encontramos este negocio", igual en los dos casos |
+
+`/la-vid/reservar` es la excepción: es la página de reservas y la abre cualquiera, sin cuenta.
 
 La regla está en `src/lib/organizations/membership-rules.ts`. `requireOrganization(slug)` y `requireModule(slug, clave)` la aplican adentro de cada página y Server Action.
 
@@ -106,6 +108,10 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 | `products` | Productos y su precio, por unidad o por kilo | Sus miembros, con Productos activo | Los mismos |
 | `stock_levels` | Cuánto hay de cada producto | Sus miembros, con Stock activo | `count_stock`, `add_stock` y las ventas; el aviso de poco stock, directo |
 | `stock_movements` | Por qué cambió cada cantidad | Sus miembros, con Stock activo | Se escribe sola con cada cambio |
+| `services` | Lo que se puede reservar, cuánto dura y su precio | Sus miembros, con Turnos activo | Los mismos |
+| `appointments` | La agenda | Sus miembros, con Turnos activo | `book_appointment`, `change_appointment_status` y las reservas online |
+| `opening_hours` y `booking_settings` | Horarios, cuántos atienden a la vez y si se reserva por el link | Sus miembros, con Turnos activo | El dueño, con `save_booking_settings` |
+| `closed_days` | Días que no se atiende | Sus miembros, con Turnos activo | Los mismos |
 
 El superadmin ve completas las cuatro primeras, pero no los datos de los módulos (ventas, clientes) de un negocio al que no pertenece.
 
@@ -132,6 +138,21 @@ Caja no sabe que Stock existe. Dos triggers escuchan las ventas, como un `@Event
 - **El stock puede quedar negativo.** Si el producto está en el mostrador se tiene que poder vender, aunque la cuenta esté mal. La pantalla avisa que hay que contar de nuevo.
 
 Cada venta toca los productos siempre en el mismo orden. Así dos ventas a la vez con los mismos productos esperan su turno en lugar de trabarse (un *deadlock*).
+
+### Cómo funcionan los turnos
+
+- **No se pisan.** Dar un turno bloquea la configuración del negocio (`for update`), mira si hay lugar y recién ahí guarda. Si dos personas piden la última hora a la vez, una espera y recibe "ya se ocupó".
+- **Cuántos entran a la misma hora** lo dice `capacity`: las personas que atienden. `busiest_moment()` cuenta cuántos turnos llegan a coincidir.
+- **Los estados** van de pendiente a confirmado y de ahí a cumplido, o a cancelado. Los cambios permitidos son filas de `private.appointment_transitions`. Un test controla que los botones de la pantalla coincidan.
+- **El negocio puede dar turnos fuera de su horario**, pero no encima de otro. Los del link solo caen en los horarios que se ofrecen.
+
+### Cómo funcionan las reservas online
+
+En `/la-vid/reservar`, sin login, un cliente elige servicio, día y hora, y deja su nombre y su celular. El turno queda pendiente y guarda el lugar hasta que el negocio lo confirma o lo cancela.
+
+Como no hay sesión, la seguridad por fila no tiene a quién darle permiso. En lugar de abrirle tablas o funciones a `anon`, la página pasa siempre por el servidor: las funciones de `src/app/[slug]/reservar/actions.ts` llaman con la clave secreta a cuatro funciones de Postgres que solo ella puede ejecutar. Es como un `@RestController` público que delega en un `@Service` interno. Esas funciones controlan que el negocio esté activo, con Turnos prendido y con las reservas habilitadas, y nunca devuelven datos de otros clientes.
+
+Se ofrecen horarios desde dentro de una hora hasta 30 días. Un mismo teléfono puede tener hasta 3 turnos sin confirmar. No hay otro freno para reservas falsas: si aparecen, el dueño puede apagar las reservas online en **Turnos > Horarios y link**.
 
 ### Agregar la tabla de un módulo
 

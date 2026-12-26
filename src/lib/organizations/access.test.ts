@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { buildAccessMessage, whatsappShareUrl } from "@/lib/organizations/access";
+import { buildAccessMessage } from "@/lib/organizations/access";
+import { whatsappShareUrl } from "@/lib/whatsapp";
 
 test("el mensaje lleva el link y las credenciales, y sobrevive al link de WhatsApp", () => {
   const message = buildAccessMessage({

@@ -53,3 +53,16 @@ test.each([
 ])("con una contraseña temporal, %s va a %s", (pathname, expected) => {
   expect(redirectFor(get(pathname), { ...member, mustChangePassword: true })).toBe(expected);
 });
+
+test.each([null, superadmin, member, { ...member, mustChangePassword: true }])(
+  "la página de reservas la abre cualquiera",
+  (visitor) => {
+    expect(redirectFor(get("/corte-fino/reservar", "?dia=2026-12-28"), visitor)).toBeNull();
+    expect(redirectFor({ ...get("/corte-fino/reservar"), method: "POST" }, visitor)).toBeNull();
+  },
+);
+
+test("solo esa página es pública", () => {
+  expect(redirectFor(get("/corte-fino/turnos"), null)).toMatch(/^\/login/);
+  expect(redirectFor(get("/corte-fino/reservar/otra"), null)).toMatch(/^\/login/);
+});
