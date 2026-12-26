@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { redirectFor } from "@/lib/auth/access-rules";
 import { isSuperadmin } from "@/lib/auth/roles";
 import { env } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
 
-/** Renueva la sesión si venció y manda al login a quien no la tiene. */
+/** Renueva la sesión si venció y aplica las reglas de access-rules.ts. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -32,30 +33,13 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
+  const visitor = data && { isSuperadmin: isSuperadmin(data.claims) };
+  const target = redirectFor({ method: request.method, pathname, search }, visitor);
+  if (!target) return response;
 
-  function redirectTo(path: string) {
-    const redirect = NextResponse.redirect(new URL(path, request.url));
-    // La redirección tiene que llevar las cookies renovadas o se pierde la sesión.
-    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
-    redirect.headers.set("Cache-Control", "private, no-store");
-    return redirect;
-  }
-
-  if (!data) {
-    if (pathname === "/login") return response;
-    return redirectTo(
-      pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname + search)}`,
-    );
-  }
-
-  // Los POST son Server Actions: se dejan pasar siempre.
-  if (request.method !== "GET") return response;
-
-  const superadmin = isSuperadmin(data.claims);
-  if (pathname === "/login") return redirectTo(superadmin ? "/admin" : "/");
-  if (pathname === "/" && superadmin) return redirectTo("/admin");
-  if ((pathname === "/admin" || pathname.startsWith("/admin/")) && !superadmin) {
-    return redirectTo("/");
-  }
-  return response;
+  const redirect = NextResponse.redirect(new URL(target, request.url));
+  // La redirección tiene que llevar las cookies renovadas o se pierde la sesión.
+  for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+  redirect.headers.set("Cache-Control", "private, no-store");
+  return redirect;
 }

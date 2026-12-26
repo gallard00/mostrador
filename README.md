@@ -27,6 +27,8 @@ Para usar el proyecto de la nube en lugar de la base local, poné su URL y su cl
 | `npm run db:test` | Prueba los permisos de cada rol en la base local |
 | `npm run db:types` | Regenera los tipos de TypeScript desde la base local |
 
+Cómo se escribe el código está en la [guía de código](docs/guia-de-codigo.md).
+
 ## Crear el superadmin
 
 1. En Supabase, **Authentication > Users > Add user > Create new user**, con "Auto Confirm User" marcado.
@@ -44,7 +46,7 @@ El rol va en `app_metadata`, que solo se escribe desde el servidor. `user_metada
 
 ## Cómo funciona el login
 
-- `src/proxy.ts` corre antes de cada página, como un filtro de Spring Security: renueva la sesión y manda a `/login` a quien no ingresó.
+- `src/proxy.ts` corre antes de cada página, como un filtro de Spring Security: renueva la sesión y manda a `/login` a quien no ingresó. Las reglas de a dónde va cada uno están en `src/lib/auth/access-rules.ts`.
 - `requireUser()` y `requireSuperadmin()` (`src/lib/auth/session.ts`) vuelven a controlar adentro de cada página, como `@PreAuthorize` en un método. Cada página y Server Action privada tiene que llamar a la que le corresponda.
 - `src/app/login/actions.ts` es una Server Action: una función del servidor que el formulario llama directo, sin escribir un `@RestController`.
 

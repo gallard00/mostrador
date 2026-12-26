@@ -1,3 +1,7 @@
+# Mostrador
+
+Antes de escribir o cambiar código, leé [docs/guia-de-codigo.md](docs/guia-de-codigo.md): dónde va cada cosa, reglas de código limpio y qué patrones usar y cuáles no. Las tablas y los permisos están en el [README](README.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
