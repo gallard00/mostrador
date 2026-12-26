@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { validate, type FieldErrors } from "@/lib/forms";
 import { BUSINESS_TYPES } from "@/lib/organizations/business-types";
 import { isReservedSlug, isValidSlug } from "@/lib/organizations/slug";
 
@@ -28,11 +29,11 @@ const newOrganizationSchema = z.object({
 });
 
 type NewOrganizationField = keyof z.infer<typeof newOrganizationSchema>;
-export type NewOrganizationErrors = Partial<Record<NewOrganizationField, string>>;
+export type NewOrganizationErrors = FieldErrors<NewOrganizationField>;
 
 export function parseNewOrganization(formData: FormData) {
   const text = (field: NewOrganizationField) => formData.get(field) ?? "";
-  const result = newOrganizationSchema.safeParse({
+  return validate(newOrganizationSchema, {
     name: text("name"),
     slug: text("slug"),
     businessType: text("businessType"),
@@ -40,12 +41,4 @@ export function parseNewOrganization(formData: FormData) {
     ownerName: text("ownerName"),
     ownerEmail: text("ownerEmail"),
   });
-  if (result.success) return { data: result.data, errors: null };
-
-  const errors: NewOrganizationErrors = {};
-  for (const issue of result.error.issues) {
-    // Un error por campo: el primero.
-    errors[issue.path[0] as NewOrganizationField] ??= issue.message;
-  }
-  return { data: null, errors };
 }

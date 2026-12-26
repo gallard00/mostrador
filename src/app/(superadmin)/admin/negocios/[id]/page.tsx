@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
-import { BackLink } from "@/app/(superadmin)/admin/_components/back-link";
 import { StatusBadge } from "@/app/(superadmin)/admin/_components/status-badge";
 import { ModulesForm } from "@/app/(superadmin)/admin/negocios/[id]/modules-form";
 import { OwnerPasswordForm } from "@/app/(superadmin)/admin/negocios/[id]/owner-password-form";
 import { StatusForm } from "@/app/(superadmin)/admin/negocios/[id]/status-form";
+import { BackLink } from "@/components/back-link";
 import { getAccounts } from "@/lib/auth/accounts";
 import { requireSuperadmin } from "@/lib/auth/session";
 import { BUSINESS_TYPE_INFO } from "@/lib/organizations/business-types";
@@ -33,7 +33,7 @@ export default async function OrganizationPage({
 
   return (
     <div className="mx-auto max-w-xl">
-      <BackLink />
+      <BackLink href="/admin">Negocios</BackLink>
       <header className="mt-4">
         <div className="flex items-center gap-3">
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">

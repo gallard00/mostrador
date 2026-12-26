@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { ModulePicker } from "@/app/(superadmin)/admin/_components/module-picker";
 import { OwnerAccessCard } from "@/app/(superadmin)/admin/_components/owner-access-card";
 import { createOrganization } from "@/app/(superadmin)/admin/nuevo/actions";
-import {
-  parseNewOrganization,
-  type NewOrganizationErrors,
-} from "@/app/(superadmin)/admin/nuevo/schema";
+import { parseNewOrganization } from "@/app/(superadmin)/admin/nuevo/schema";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { useValidatedForm } from "@/components/use-validated-form";
 import {
   BUSINESS_TYPE_INFO,
   BUSINESS_TYPES,
@@ -27,16 +24,12 @@ import { slugify } from "@/lib/organizations/slug";
 
 type NewOrganizationProps = { catalog: readonly Module[] };
 
-export function NewOrganization(props: NewOrganizationProps) {
-  // Next conserva el estado de una pantalla al salir. Acá no conviene: al volver a
-  // entrar reaparecerían la contraseña y los datos del negocio anterior.
-  const { bfcacheId } = useRouter();
-  return <NewOrganizationForm key={bfcacheId} {...props} />;
-}
-
-function NewOrganizationForm({ catalog }: NewOrganizationProps) {
-  const [state, submit, pending] = useActionState(createOrganization, {});
-  const [clientErrors, setClientErrors] = useState<NewOrganizationErrors | null>(null);
+export function NewOrganization({ catalog }: NewOrganizationProps) {
+  const { state, pending, errors, message, handleSubmit } = useValidatedForm(
+    createOrganization,
+    {},
+    parseNewOrganization,
+  );
   const [name, setName] = useState("");
   // null: todavía no lo tocaron, así que el link sigue al nombre.
   const [customSlug, setCustomSlug] = useState<string | null>(null);
@@ -56,18 +49,7 @@ function NewOrganizationForm({ catalog }: NewOrganizationProps) {
     );
   }
 
-  const errors = clientErrors ?? state.errors;
   const slug = customSlug ?? slugify(name);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // Se envía a mano y no con action={...} porque React vacía el formulario al
-    // terminar, y si hubo un error habría que cargar todo de nuevo.
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const result = parseNewOrganization(formData);
-    setClientErrors(result.errors);
-    if (!result.errors) startTransition(() => submit(formData));
-  }
 
   return (
     <>
@@ -147,7 +129,7 @@ function NewOrganizationForm({ catalog }: NewOrganizationProps) {
           {(field) => <Input {...field} type="email" autoComplete="off" autoCapitalize="none" />}
         </FormField>
 
-        {state.message && !pending && !clientErrors && <FormMessage>{state.message}</FormMessage>}
+        {message && <FormMessage>{message}</FormMessage>}
 
         <SubmitButton pending={pending} pendingLabel="Creando…">
           Crear negocio

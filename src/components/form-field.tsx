@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { Label } from "@/components/ui/label";
 
@@ -19,13 +19,16 @@ type FormFieldProps = {
 
 /** Etiqueta, campo y mensaje de error. Sirve para cualquier campo, no solo para Input. */
 export function FormField({ name, label, error, children }: FormFieldProps) {
-  const errorId = `${name}-error`;
+  // No se usa el nombre como id: Next deja ocultas las pantallas visitadas, y dos
+  // formularios con el mismo campo tendrían el id repetido.
+  const id = useId();
+  const errorId = `${id}-error`;
 
   return (
     <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {children({
-        id: name,
+        id,
         name,
         "aria-invalid": !!error,
         "aria-describedby": error ? errorId : undefined,

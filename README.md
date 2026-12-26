@@ -84,7 +84,7 @@ Cada módulo es una carpeta en `src/app/[slug]/(privado)/`:
 
 - `manifest.ts`: clave, nombre, ícono, dependencias e ítems de menú. Funciona como una clase `@Configuration`: el módulo se declara y la app arma el menú con eso.
 - `layout.tsx`: llama a `requireModule()` y pone el título.
-- `loading.tsx`: lo que se ve mientras carga. Sin él, tocar el menú no responde hasta que contesta la base.
+- `loading.tsx`: lo que se ve mientras carga. Sin él, tocar el menú no responde hasta que contesta la base. Va uno en cada subcarpeta con `page.tsx`.
 - `page.tsx`: la pantalla. También llama a `requireModule()`, porque al navegar Next no vuelve a ejecutar el layout.
 
 Después se suma una línea en `_modules/registry.ts` y la fila del catálogo en una migración. Un test controla que el manifiesto y el catálogo coincidan.
@@ -100,11 +100,25 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 | `organization_modules` | Módulos de cada negocio | Sus miembros | Superadmin |
 | `memberships` | Quién pertenece a cada negocio y con qué rol | Cada uno la suya; el admin, las de su negocio | Superadmin |
 
-El superadmin ve estas cuatro tablas completas, pero no los datos de los módulos (ventas, clientes) de un negocio al que no pertenece.
+| `customers` | Clientes | Sus miembros, con Clientes activo | Los mismos |
+| `cash_sessions` | Cada caja, desde que se abre hasta que se cierra | Sus miembros, con Caja activo | Se abre directo; se cierra con `close_cash_session` |
+| `sales` y `payments` | Ventas y cómo se cobró cada una | Sus miembros, con Caja activo | Solo `register_sale` y `void_sale` |
+
+El superadmin ve completas las cuatro primeras, pero no los datos de los módulos (ventas, clientes) de un negocio al que no pertenece.
 
 La seguridad por fila es un filtro que Postgres agrega a cada consulta, como si Spring Security sumara un `where` a todos tus repositorios. Si una página se olvida de filtrar por negocio, la base igual devuelve solo lo permitido.
 
 Activar un módulo activa los que necesita, y desactivarlo desactiva los que dependen de él. Lo hace un trigger, así que vale para cualquier forma de cambiarlo.
+
+### Cómo funciona la Caja
+
+Las ventas no se pueden escribir directo en la tabla: pasan por funciones de Postgres, que son como un `@Service` con `@Transactional`. Cada una verifica el permiso adentro y corre completa o no corre.
+
+- **Vender** (`register_sale`) guarda la venta y sus cobros en la caja abierta. El total es la suma de los cobros y la hace la base.
+- **Anular** (`void_sale`) la marca como anulada y deja de sumar. Solo el dueño, y solo con la caja abierta.
+- **Cerrar** (`close_cash_session`) guarda el efectivo que tenía que haber, el que se contó y la diferencia. Después no cambia más.
+
+Vender y cerrar bloquean la fila de la caja (`for share` y `for update`, como un `@Lock` de JPA): si alguien cobra mientras otro cierra, la venta entra antes del cierre o se rechaza, pero nunca queda afuera de la cuenta. Un índice único impide que un negocio tenga dos cajas abiertas.
 
 ### Agregar la tabla de un módulo
 

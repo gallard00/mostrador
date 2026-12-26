@@ -5,7 +5,47 @@ export type Database = {
   
   "public": {
           Tables: {
-            "memberships": {
+            "cash_sessions": {
+                  Row: {
+                    "closed_at": string | null,"closed_by": string | null,"counted_amount": number | null,"difference": number | null,"expected_amount": number | null,"id": string,"opened_at": string,"opened_by": string | null,"opening_amount": number,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"counted_amount"?: number | null,"difference"?: never,"expected_amount"?: number | null,"id"?: string,"opened_at"?: string,"opened_by"?: string | null,"opening_amount": number,"organization_id": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"counted_amount"?: number | null,"difference"?: never,"expected_amount"?: number | null,"id"?: string,"opened_at"?: string,"opened_by"?: string | null,"opening_amount"?: number,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_sessions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customers": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"id": string,"name": string,"notes": string | null,"organization_id": string,"phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"organization_id": string,"phone"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"organization_id"?: string,"phone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"memberships": {
                   Row: {
                     "created_at": string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
                   }
@@ -79,21 +119,98 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"method": Database["public"]['Enums']["payment_method"],"organization_id": string,"sale_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"method": Database["public"]['Enums']["payment_method"],"organization_id": string,"sale_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"method"?: Database["public"]['Enums']["payment_method"],"organization_id"?: string,"sale_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"customer_id": string | null,"description": string | null,"id": string,"organization_id": string,"session_id": string,"total": number,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"description"?: string | null,"id"?: string,"organization_id": string,"session_id": string,"total": number,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"description"?: string | null,"id"?: string,"organization_id"?: string,"session_id"?: string,"total"?: number,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "create_organization":
+            "cash_session_payments":
+{ Args: { "p_session_id": string }; Returns: {
+              "amount": number,"method": Database["public"]['Enums']["payment_method"]
+            }[]
+                           },
+"cash_session_totals":
+{ Args: { "p_session_id": string }; Returns: {
+              "expected_amount": number,"sales_count": number,"sales_total": number
+            }[]
+                           },
+"close_cash_session":
+{ Args: { "p_counted_amount": number,"p_session_id": string }; Returns: undefined
+                           },
+"create_organization":
 { Args: { "p_business_type": Database["public"]['Enums']["business_type"],"p_module_keys": (string)[],"p_name": string,"p_owner_id": string,"p_slug": string }; Returns: string
+                           },
+"register_sale":
+{ Args: { "p_customer_id"?: string,"p_description"?: string,"p_organization_id": string,"p_payments": Json }; Returns: string
                            },
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_organization_id": string }; Returns: undefined
+                           },
+"void_sale":
+{ Args: { "p_sale_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido"
+            "business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido","payment_method": "efectivo"|"transferencia"|"qr"|"debito"|"credito"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -209,7 +326,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"]
+            "business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"],"payment_method": ["efectivo", "transferencia", "qr", "debito", "credito"]
           }
         }
 } as const
