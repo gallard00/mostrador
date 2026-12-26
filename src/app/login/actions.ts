@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { parseLogin, type LoginFieldErrors } from "@/app/login/schema";
+import { homePath } from "@/lib/auth/access-rules";
 import { isSuperadmin } from "@/lib/auth/roles";
 import { safeInternalPath } from "@/lib/auth/safe-path";
 import { createClient } from "@/lib/supabase/server";
@@ -28,14 +29,5 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     return { email, message: "No pudimos conectarnos. Probá de nuevo en un momento." };
   }
 
-  redirect(
-    safeInternalPath(formData.get("next")) ?? (isSuperadmin(data.user) ? "/admin" : "/"),
-  );
-}
-
-export async function logout() {
-  const supabase = await createClient();
-  // "local" cierra solo este dispositivo, no el resto de los celulares del usuario.
-  await supabase.auth.signOut({ scope: "local" });
-  redirect("/login");
+  redirect(safeInternalPath(formData.get("next")) ?? homePath(isSuperadmin(data.user)));
 }

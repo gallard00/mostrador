@@ -1,7 +1,7 @@
 import { LogOut } from "lucide-react";
 
-import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
+import { logout } from "@/lib/auth/logout";
 
 export function LogoutButton() {
   return (
