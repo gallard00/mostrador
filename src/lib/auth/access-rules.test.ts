@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 
 import { redirectFor } from "@/lib/auth/access-rules";
 
-const superadmin = { isSuperadmin: true };
-const member = { isSuperadmin: false };
+const superadmin = { isSuperadmin: true, mustChangePassword: false };
+const member = { isSuperadmin: false, mustChangePassword: false };
 
 function get(pathname: string, search = "") {
   return { method: "GET", pathname, search };
@@ -32,6 +32,7 @@ test.each([
 
 test.each([
   ["/login", "/"],
+  ["/login/contrasena", "/"],
   ["/", null],
   ["/admin", "/"],
   ["/admin/negocios", "/"],
@@ -42,4 +43,13 @@ test.each([
 
 test("con sesión, las Server Actions siguen de largo", () => {
   expect(redirectFor({ ...get("/login"), method: "POST" }, member)).toBeNull();
+});
+
+test.each([
+  ["/login", "/login/contrasena"],
+  ["/", "/login/contrasena"],
+  ["/la-vid", "/login/contrasena?next=%2Fla-vid"],
+  ["/login/contrasena", null],
+])("con una contraseña temporal, %s va a %s", (pathname, expected) => {
+  expect(redirectFor(get(pathname), { ...member, mustChangePassword: true })).toBe(expected);
 });

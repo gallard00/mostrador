@@ -10,8 +10,8 @@ Hace falta Node 22 o más nuevo y Docker (para la base local).
 
 ```bash
 npm install
-npm run db:start            # base local; al terminar muestra la URL y la clave "publishable"
-cp .env.example .env.local  # pegar la clave ahí
+npm run db:start            # base local; al terminar muestra la URL y las claves "publishable" y "secret"
+cp .env.example .env.local  # pegar las dos claves ahí
 npm run dev                 # http://localhost:3000
 ```
 
@@ -49,6 +49,21 @@ El rol va en `app_metadata`, que solo se escribe desde el servidor. `user_metada
 - `src/proxy.ts` corre antes de cada página, como un filtro de Spring Security: renueva la sesión y manda a `/login` a quien no ingresó. Las reglas de a dónde va cada uno están en `src/lib/auth/access-rules.ts`.
 - `requireUser()` y `requireSuperadmin()` (`src/lib/auth/session.ts`) vuelven a controlar adentro de cada página, como `@PreAuthorize` en un método. Cada página y Server Action privada tiene que llamar a la que le corresponda.
 - `src/app/login/actions.ts` es una Server Action: una función del servidor que el formulario llama directo, sin escribir un `@RestController`.
+
+## Alta de un negocio
+
+En `/admin/nuevo`. La Server Action `createOrganization` hace dos cosas:
+
+1. Crea la cuenta del dueño con una contraseña temporal (`src/lib/auth/accounts.ts`).
+2. Llama a `create_organization`, una función de Postgres que crea el negocio, sus módulos y la membresía del dueño. Corre completa o no corre, como un método `@Transactional`.
+
+Las cuentas las maneja Supabase Auth, que es otro servicio, así que el paso 1 no entra en la transacción del 2. Si el paso 2 falla, la acción borra la cuenta recién creada: es una compensación, lo mismo que harías en Spring después de llamar a una API externa.
+
+El link y la contraseña se muestran una sola vez. Si se pierden, en la página del negocio se genera otra contraseña temporal.
+
+**Primer ingreso.** La cuenta nace con `must_change_password` en `app_metadata`. Mientras esté, `access-rules.ts` y `requireUser()` mandan a `/login/contrasena`.
+
+**La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para cuentas. Las tablas se escriben con la sesión del superadmin, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production.
 
 ## Tablas y permisos
 

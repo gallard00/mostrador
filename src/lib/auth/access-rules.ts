@@ -1,9 +1,18 @@
 type Visit = { method: string; pathname: string; search: string };
-type Visitor = { isSuperadmin: boolean } | null;
+type Visitor = { isSuperadmin: boolean; mustChangePassword: boolean } | null;
+
+const CHANGE_PASSWORD_PATH = "/login/contrasena";
 
 /** La pantalla que le toca a cada uno al entrar. */
 export function homePath(isSuperadmin: boolean) {
   return isSuperadmin ? "/admin" : "/";
+}
+
+/** La pantalla para reemplazar la contraseña temporal, que después sigue a `next`. */
+export function changePasswordPath(next = "/") {
+  return next === "/"
+    ? CHANGE_PASSWORD_PATH
+    : `${CHANGE_PASSWORD_PATH}?next=${encodeURIComponent(next)}`;
 }
 
 /**
@@ -25,7 +34,11 @@ export function redirectFor(
   if (method !== "GET") return null;
 
   const home = homePath(visitor.isSuperadmin);
-  if (pathname === "/login") return home;
+  if (visitor.mustChangePassword) {
+    if (pathname === CHANGE_PASSWORD_PATH) return null;
+    return changePasswordPath(pathname === "/login" ? home : pathname + search);
+  }
+  if (pathname === "/login" || pathname === CHANGE_PASSWORD_PATH) return home;
   if (pathname === "/" && home !== "/") return home;
   if (isAdminPath(pathname) && !visitor.isSuperadmin) return home;
   return null;

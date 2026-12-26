@@ -3,10 +3,16 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { isSuperadmin } from "@/lib/auth/roles";
+import { changePasswordPath } from "@/lib/auth/access-rules";
+import { isSuperadmin, mustChangePassword } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
-export type CurrentUser = { id: string; email: string; isSuperadmin: boolean };
+export type CurrentUser = {
+  id: string;
+  email: string;
+  isSuperadmin: boolean;
+  mustChangePassword: boolean;
+};
 
 /**
  * Usuario de la sesión, o null. getClaims() verifica la firma del token;
@@ -19,12 +25,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!data) return null;
 
   const { claims } = data;
-  return { id: claims.sub, email: claims.email ?? "", isSuperadmin: isSuperadmin(claims) };
+  return {
+    id: claims.sub,
+    email: claims.email ?? "",
+    isSuperadmin: isSuperadmin(claims),
+    mustChangePassword: mustChangePassword(claims),
+  };
 });
 
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect(changePasswordPath());
   return user;
 }
 

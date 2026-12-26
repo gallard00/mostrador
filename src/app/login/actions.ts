@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 
 import { parseLogin, type LoginFieldErrors } from "@/app/login/schema";
-import { homePath } from "@/lib/auth/access-rules";
-import { isSuperadmin } from "@/lib/auth/roles";
+import { changePasswordPath, homePath } from "@/lib/auth/access-rules";
+import { isSuperadmin, mustChangePassword } from "@/lib/auth/roles";
 import { safeInternalPath } from "@/lib/auth/safe-path";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,5 +29,6 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     return { email, message: "No pudimos conectarnos. Probá de nuevo en un momento." };
   }
 
-  redirect(safeInternalPath(formData.get("next")) ?? homePath(isSuperadmin(data.user)));
+  const target = safeInternalPath(formData.get("next")) ?? homePath(isSuperadmin(data.user));
+  redirect(mustChangePassword(data.user) ? changePasswordPath(target) : target);
 }
