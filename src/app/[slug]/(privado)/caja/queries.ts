@@ -54,16 +54,21 @@ export async function listClosedSessions(organizationId: string) {
   return data;
 }
 
-/** Lo vendido, lo cobrado con cada medio y el efectivo que tiene que haber. Lo suma la base. */
+/**
+ * Lo vendido, lo cobrado con cada medio, los pagos de lo fiado y el efectivo que tiene que
+ * haber. Lo suma la base.
+ */
 export async function getSessionTotals(sessionId: string) {
   const supabase = await createClient();
-  const [totals, payments] = await Promise.all([
+  const [totals, payments, creditPayments] = await Promise.all([
     supabase.rpc("cash_session_totals", { p_session_id: sessionId }).single(),
     supabase.rpc("cash_session_payments", { p_session_id: sessionId }),
+    supabase.rpc("cash_session_credit_payments", { p_session_id: sessionId }),
   ]);
   if (totals.error) throw totals.error;
   if (payments.error) throw payments.error;
-  return { ...totals.data, payments: payments.data };
+  if (creditPayments.error) throw creditPayments.error;
+  return { ...totals.data, payments: payments.data, creditPayments: creditPayments.data };
 }
 
 export type SessionTotals = Awaited<ReturnType<typeof getSessionTotals>>;

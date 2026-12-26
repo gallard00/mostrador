@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { PAYMENT_METHODS, type PaymentMethod } from "@/app/[slug]/(privado)/caja/payment-methods";
 import {
   moneyField,
   positiveMoneyField,
@@ -8,6 +7,7 @@ import {
   validate,
   type FieldErrors,
 } from "@/lib/forms";
+import { PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments/methods";
 import { parseQuantity } from "@/lib/products/quantity";
 import { isUuid } from "@/lib/uuid";
 
@@ -71,6 +71,9 @@ export function parseSale(formData: FormData): ParsedSale {
       return { data: null, errors: { secondMethod: "Elegí un medio distinto del primero." } };
     }
     payments.push({ method: secondMethod, amount: secondAmount });
+  }
+  if (payments.some(({ method }) => method === "fiado") && !details.customerId) {
+    return { data: null, errors: { customerId: "Elegí a quién le fiás." } };
   }
   return { data: { payments, ...details }, errors: null };
 }

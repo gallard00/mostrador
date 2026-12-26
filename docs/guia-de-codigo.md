@@ -58,7 +58,7 @@ En TypeScript muchos patrones no necesitan clases: una función reemplaza a una 
 | Adapter | Conectar dos cosas que no encajan | `createClient()` en `src/lib/supabase/server.ts` traduce las cookies de Next a lo que espera Supabase |
 | Proxy | Controlar o guardar el acceso sin que se note | `src/proxy.ts` antes de cada página, y `cache()` en `getCurrentUser`, que recuerda la respuesta durante el request |
 | Command | Un pedido con todos sus datos, separado de quien lo ejecuta | Las Server Actions: el formulario manda un `FormData` y no sabe qué pasa después |
-| Observer | Avisar de un cambio sin conocer a quién le interesa | El trigger `sync_module_dependencies`, que prende y apaga las dependencias de un módulo, y `take_sold_stock`, que descuenta el stock sin que Caja lo sepa |
+| Observer | Avisar de un cambio sin conocer a quién le interesa | El trigger `sync_module_dependencies`, que prende y apaga las dependencias de un módulo, y `take_sold_stock` y `record_credit_sale`, que descuentan el stock y anotan lo fiado sin que Caja lo sepa |
 | Factory Method | Crear objetos sin que quien los usa sepa cuáles son | `buildMenu()` recibe los módulos activos y devuelve los ítems de sus manifiestos. El manifiesto cumple el papel de una clase `@Configuration` |
 | Composite | Tratar igual a una pieza y a un grupo | El árbol de componentes de React |
 | Facade, en la base | Una operación que toca varias tablas | `create_organization`, `register_sale` y `close_cash_session`: una función de Postgres por operación |
@@ -94,6 +94,8 @@ En TypeScript muchos patrones no necesitan clases: una función reemplaza a una 
 - `SearchableList` es la lista con buscador de Clientes, Productos y Stock. `ChoicePicker` son las opciones que se eligen con un toque.
 - Las cantidades se leen con `parseQuantity()` y se muestran con `formatQuantity()`, según el producto se venda por unidad o por kilo.
 - `CustomerPicker` elige un cliente de la lista. `ShareMessage` muestra un texto para mandar por WhatsApp o copiar.
+- `MethodPicker` elige el medio de pago. Los medios están en `src/lib/payments/methods.ts`: `MONEY_METHODS` son los que traen plata, sin el fiado.
+- `Collapsible` esconde lo que se usa poco.
 - Un teléfono que tiene que estar completo se lee con `parsePhone()`.
 - Los montos se escriben en `MoneyInput`, se leen con `parseMoney()` y se muestran con `formatMoney()`. Las fechas, con `src/lib/dates.ts`, que usa la hora de Buenos Aires.
 

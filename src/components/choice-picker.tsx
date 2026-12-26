@@ -4,6 +4,7 @@ type ChoicePickerProps<Value extends string> = {
   options: readonly Value[];
   labels: Record<Value, string>;
   defaultValue?: Value;
+  onChange?: (value: Value) => void;
   error?: string;
 };
 
@@ -14,6 +15,7 @@ export function ChoicePicker<Value extends string>({
   options,
   labels,
   defaultValue,
+  onChange,
   error,
 }: ChoicePickerProps<Value>) {
   return (
@@ -30,6 +32,7 @@ export function ChoicePicker<Value extends string>({
               name={name}
               value={option}
               defaultChecked={option === defaultValue}
+              onChange={() => onChange?.(option)}
               className="sr-only"
             />
             {labels[option]}

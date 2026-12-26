@@ -108,6 +108,7 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 | `products` | Productos y su precio, por unidad o por kilo | Sus miembros, con Productos activo | Los mismos |
 | `stock_levels` | Cuánto hay de cada producto | Sus miembros, con Stock activo | `count_stock`, `add_stock` y las ventas; el aviso de poco stock, directo |
 | `stock_movements` | Por qué cambió cada cantidad | Sus miembros, con Stock activo | Se escribe sola con cada cambio |
+| `credit_movements` | La libreta: lo que se fió y lo que se pagó | Sus miembros, con Fiado activo; los pagos que entraron en una caja, también con Caja | `add_credit`, `register_credit_payment`, `void_credit_movement` y las ventas |
 | `services` | Lo que se puede reservar, cuánto dura y su precio | Sus miembros, con Turnos activo | Los mismos |
 | `appointments` | La agenda | Sus miembros, con Turnos activo | `book_appointment`, `change_appointment_status` y las reservas online |
 | `opening_hours` y `booking_settings` | Horarios, cuántos atienden a la vez y si se reserva por el link | Sus miembros, con Turnos activo | El dueño, con `save_booking_settings` |
@@ -138,6 +139,18 @@ Caja no sabe que Stock existe. Dos triggers escuchan las ventas, como un `@Event
 - **El stock puede quedar negativo.** Si el producto está en el mostrador se tiene que poder vender, aunque la cuenta esté mal. La pantalla avisa que hay que contar de nuevo.
 
 Cada venta toca los productos siempre en el mismo orden. Así dos ventas a la vez con los mismos productos esperan su turno en lugar de trabarse (un *deadlock*).
+
+### Cómo funciona el fiado
+
+Lo que debe un cliente no se guarda en ningún lado: es la suma de sus movimientos sin anular, y la hace la base.
+
+- **Vender fiado** es cobrar con el medio "fiado", todo o una parte. Caja guarda la venta como siempre, y el trigger `record_credit_sale` la anota en la cuenta del cliente, en la misma transacción. Cuenta como vendido, pero no como efectivo.
+- **Anular esa venta** también la saca de la cuenta (`void_credit_sale`). Si el cliente ya la había pagado, le queda saldo a favor.
+- **Cobrar una deuda** (`register_credit_payment`) no es una venta: la plata entra en la caja abierta y suma al efectivo que tiene que haber. No deja cobrar más de lo que debe, y dos pagos a la vez del mismo cliente esperan su turno.
+- **Anotar sin vender** (`add_credit`) es para lo que ya debía de antes, o para un negocio sin Caja.
+- **Eliminar a un cliente** que debe no borra su deuda: sigue en Fiado y se le puede cobrar.
+
+Para saber cuánta plata entró, hay que dejar afuera `payments.method = 'fiado'` y sumar los pagos de `credit_movements`.
 
 ### Cómo funcionan los turnos
 

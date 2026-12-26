@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { listCustomers } from "@/lib/customers/queries";
 import { formatDateTime } from "@/lib/dates";
 import { requireModule } from "@/lib/organizations/membership";
+import { MONEY_METHODS, PAYMENT_METHODS } from "@/lib/payments/methods";
 import { listProducts } from "@/lib/products/queries";
 
 const RECENT_SALES = 10;
@@ -80,6 +81,9 @@ async function OpenRegister({ organization, session }: OpenRegisterProps) {
             action={registerSale.bind(null, organization.slug)}
             customers={customers}
             products={products}
+            methods={
+              organization.enabledModules.includes("fiado") ? PAYMENT_METHODS : MONEY_METHODS
+            }
           />
         </ResetOnVisit>
       </div>

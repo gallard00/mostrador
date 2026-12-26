@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
 import { describeDifference } from "@/app/[slug]/(privado)/caja/difference";
-import { PAYMENT_METHODS } from "@/app/[slug]/(privado)/caja/payment-methods";
 import { parseCashCount, parseSale } from "@/app/[slug]/(privado)/caja/schema";
 import { formatMoney } from "@/lib/money";
+import { MONEY_METHODS, PAYMENT_METHODS } from "@/lib/payments/methods";
 import { Constants } from "@/lib/supabase/database.types";
 
 function form(fields: Record<string, string>) {
@@ -34,6 +34,23 @@ test("una venta se puede cobrar con dos medios distintos", () => {
   ).toMatch(/Escribí el monto/);
 });
 
+test("para fiar, todo o una parte, hay que decir a quién", () => {
+  const customerId = "c1000000-0000-0000-0000-000000000000";
+  const split = {
+    amount: "1000",
+    method: "efectivo",
+    secondAmount: "500",
+    secondMethod: "fiado",
+  };
+
+  expect(parseSale(form({ amount: "1000", method: "fiado" })).errors?.customerId).toMatch(/a quién/);
+  expect(parseSale(form(split)).errors?.customerId).toMatch(/a quién/);
+  expect(parseSale(form({ ...split, customerId })).data?.payments[1]).toEqual({
+    method: "fiado",
+    amount: 500,
+  });
+});
+
 test("una venta puede llevar productos, cada uno con su cantidad", () => {
   const productId = "a1000000-0000-0000-0000-000000000000";
   const sell = (quantity: string) => {
@@ -56,6 +73,7 @@ test("no se vende por cero, pero la caja puede abrir o cerrar en cero", () => {
 
 test("los medios de pago son los mismos que en la base", () => {
   expect(PAYMENT_METHODS).toEqual(Constants.public.Enums.payment_method);
+  expect(MONEY_METHODS).not.toContain("fiado");
 });
 
 test("explica la diferencia de un cierre", () => {

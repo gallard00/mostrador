@@ -7,15 +7,22 @@ import { SearchPicker } from "@/components/search-picker";
 import { Button } from "@/components/ui/button";
 import type { CustomerListItem } from "@/lib/customers/queries";
 
+type CustomerPickerProps = {
+  customers: readonly CustomerListItem[];
+  label?: string;
+  error?: string;
+};
+
 /** Elegir un cliente. El formulario recibe `customerId`. */
-export function CustomerPicker({ customers }: { customers: readonly CustomerListItem[] }) {
+export function CustomerPicker({ customers, label = "Cliente", error }: CustomerPickerProps) {
   const [selected, setSelected] = useState<CustomerListItem | null>(null);
 
   if (!selected) {
     return (
       <SearchPicker
         name="customerSearch"
-        label="Cliente"
+        label={label}
+        error={error}
         items={customers}
         emptyMessage="No hay clientes con ese nombre."
         onSelect={setSelected}
@@ -25,7 +32,7 @@ export function CustomerPicker({ customers }: { customers: readonly CustomerList
 
   return (
     <div className="grid gap-2">
-      <p className="text-sm font-medium">Cliente</p>
+      <p className="text-sm font-medium">{label}</p>
       <div className="flex h-12 items-center justify-between gap-2 rounded-md border border-input bg-background pr-1 pl-3">
         <span className="truncate">{selected.name}</span>
         <Button
