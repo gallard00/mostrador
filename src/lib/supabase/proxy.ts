@@ -3,12 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { isSuperadmin } from "@/lib/auth/roles";
 import { env } from "@/lib/env";
+import type { Database } from "@/lib/supabase/database.types";
 
 /** Renueva la sesión si venció y manda al login a quien no la tiene. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {

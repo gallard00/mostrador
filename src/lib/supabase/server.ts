@@ -5,6 +5,7 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { env } from "@/lib/env";
+import type { Database } from "@/lib/supabase/database.types";
 
 /** Cliente de Supabase con la sesión del usuario. Se crea uno por request. */
 export async function createClient() {
@@ -13,7 +14,7 @@ export async function createClient() {
   // que eso depende del request y no se puede adelantar al precargar la página.
   await io();
 
-  return createServerClient(
+  return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
