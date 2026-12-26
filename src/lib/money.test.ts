@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { addMoney, formatMoney, parseMoney } from "@/lib/money";
+import { addMoney, formatMoney, multiplyMoney, parseMoney, toMoneyText } from "@/lib/money";
 
 test.each([
   ["1500", 1500],
@@ -29,4 +29,14 @@ test("muestra pesos, con centavos solo si hay", () => {
 test("suma sin errores de redondeo", () => {
   expect(addMoney(0.1, 0.2)).toBe(0.3);
   expect(addMoney(1000, -1000.1)).toBe(-0.1);
+});
+
+test("multiplica un precio por una cantidad y redondea al centavo", () => {
+  expect(multiplyMoney(12999, 0.255)).toBe(3314.75);
+  expect(multiplyMoney(1500.1, 3)).toBe(4500.3);
+});
+
+test("un monto escrito se vuelve a leer igual", () => {
+  expect(toMoneyText(1500.5)).toBe("1.500,5");
+  expect(parseMoney(toMoneyText(1500.5))).toBe(1500.5);
 });

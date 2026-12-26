@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { listCustomers } from "@/lib/customers/queries";
 import { formatDateTime } from "@/lib/dates";
 import { requireModule } from "@/lib/organizations/membership";
+import { listProducts } from "@/lib/products/queries";
 
 const RECENT_SALES = 10;
 
@@ -58,11 +59,13 @@ type OpenRegisterProps = { organization: Organization; session: CashSession };
 async function OpenRegister({ organization, session }: OpenRegisterProps) {
   const basePath = `/${organization.slug}/caja`;
   const usesCustomers = organization.enabledModules.includes("clientes");
-  const [totals, sales, customers] = await Promise.all([
+  const usesProducts = organization.enabledModules.includes("productos");
+  const [totals, sales, customers, products] = await Promise.all([
     getSessionTotals(session.id),
     // Una de más, para saber si hace falta el link que lleva a todas.
     listSales(session.id, RECENT_SALES + 1),
     usesCustomers ? listCustomers(organization.id) : [],
+    usesProducts ? listProducts(organization.id) : [],
   ]);
 
   return (
@@ -73,7 +76,11 @@ async function OpenRegister({ organization, session }: OpenRegisterProps) {
           Abierta desde el {formatDateTime(session.opened_at)}
         </p>
         <ResetOnVisit>
-          <SaleForm action={registerSale.bind(null, organization.slug)} customers={customers} />
+          <SaleForm
+            action={registerSale.bind(null, organization.slug)}
+            customers={customers}
+            products={products}
+          />
         </ResetOnVisit>
       </div>
       <div className="grid grid-cols-1 content-start gap-6">

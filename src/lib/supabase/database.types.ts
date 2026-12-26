@@ -145,6 +145,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"products": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"id": string,"name": string,"organization_id": string,"price": number,"unit": Database["public"]['Enums']["product_unit"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"organization_id": string,"price": number,"unit"?: Database["public"]['Enums']["product_unit"]
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string,"price"?: number,"unit"?: Database["public"]['Enums']["product_unit"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sale_items": {
+                  Row: {
+                    "name": string,"organization_id": string,"product_id": string,"quantity": number,"sale_id": string,"unit": Database["public"]['Enums']["product_unit"],"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "name": string,"organization_id": string,"product_id": string,"quantity": number,"sale_id": string,"unit": Database["public"]['Enums']["product_unit"],"unit_price": number
+                  }
+                  Update: {
+                    "name"?: string,"organization_id"?: string,"product_id"?: string,"quantity"?: number,"sale_id"?: string,"unit"?: Database["public"]['Enums']["product_unit"],"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_items_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sales": {
                   Row: {
                     "created_at": string,"created_by": string | null,"customer_id": string | null,"description": string | null,"id": string,"organization_id": string,"session_id": string,"total": number,"voided_at": string | null,"voided_by": string | null
@@ -177,13 +229,74 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stock_levels": {
+                  Row: {
+                    "min_quantity": number | null,"organization_id": string,"product_id": string,"quantity": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "min_quantity"?: number | null,"organization_id": string,"product_id": string,"quantity"?: number
+                  }
+                  Update: {
+                    "min_quantity"?: number | null,"organization_id"?: string,"product_id"?: string,"quantity"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_levels_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_levels_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_movements": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"organization_id": string,"product_id": string,"quantity": number,"reason": Database["public"]['Enums']["stock_reason"],"sale_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id": string,"product_id": string,"quantity": number,"reason": Database["public"]['Enums']["stock_reason"],"sale_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id"?: string,"product_id"?: string,"quantity"?: number,"reason"?: Database["public"]['Enums']["stock_reason"],"sale_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_movements_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "cash_session_payments":
+            "add_stock":
+{ Args: { "p_product_id": string,"p_quantity": number }; Returns: undefined
+                           },
+"cash_session_payments":
 { Args: { "p_session_id": string }; Returns: {
               "amount": number,"method": Database["public"]['Enums']["payment_method"]
             }[]
@@ -196,11 +309,14 @@ isOneToOne: false
 "close_cash_session":
 { Args: { "p_counted_amount": number,"p_session_id": string }; Returns: undefined
                            },
+"count_stock":
+{ Args: { "p_product_id": string,"p_quantity": number }; Returns: undefined
+                           },
 "create_organization":
 { Args: { "p_business_type": Database["public"]['Enums']["business_type"],"p_module_keys": (string)[],"p_name": string,"p_owner_id": string,"p_slug": string }; Returns: string
                            },
 "register_sale":
-{ Args: { "p_customer_id"?: string,"p_description"?: string,"p_organization_id": string,"p_payments": Json }; Returns: string
+{ Args: { "p_customer_id"?: string,"p_description"?: string,"p_items"?: Json,"p_organization_id": string,"p_payments": Json }; Returns: string
                            },
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_organization_id": string }; Returns: undefined
@@ -210,7 +326,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido","payment_method": "efectivo"|"transferencia"|"qr"|"debito"|"credito"
+            "business_type": "mercado"|"almacen"|"kiosco"|"peluqueria"|"barberia"|"otro","membership_role": "admin"|"empleado","organization_status": "activo"|"suspendido","payment_method": "efectivo"|"transferencia"|"qr"|"debito"|"credito","product_unit": "unidad"|"kilo","stock_reason": "venta"|"anulacion"|"ingreso"|"conteo"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -326,7 +442,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"],"payment_method": ["efectivo", "transferencia", "qr", "debito", "credito"]
+            "business_type": ["mercado", "almacen", "kiosco", "peluqueria", "barberia", "otro"],"membership_role": ["admin", "empleado"],"organization_status": ["activo", "suspendido"],"payment_method": ["efectivo", "transferencia", "qr", "debito", "credito"],"product_unit": ["unidad", "kilo"],"stock_reason": ["venta", "anulacion", "ingreso", "conteo"]
           }
         }
 } as const

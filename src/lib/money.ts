@@ -38,3 +38,15 @@ export function addMoney(...amounts: number[]) {
   const cents = amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0);
   return cents / 100;
 }
+
+/** Precio por cantidad, redondeado al centavo. También es solo para mostrar en pantalla. */
+export function multiplyMoney(price: number, quantity: number) {
+  return Math.round((Math.round(price * 100) * Math.round(quantity * 1000)) / 1000) / 100;
+}
+
+const textFormatter = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+
+/** El monto como se escribe en un MoneyInput: 1500.5 → "1.500,5" */
+export function toMoneyText(amount: number) {
+  return textFormatter.format(amount);
+}

@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-import { CustomerList } from "@/app/[slug]/(privado)/clientes/customer-list";
 import { manifest } from "@/app/[slug]/(privado)/clientes/manifest";
+import { SearchableList } from "@/components/searchable-list";
 import { Button } from "@/components/ui/button";
 import { listCustomers } from "@/lib/customers/queries";
 import { requireModule } from "@/lib/organizations/membership";
@@ -29,7 +29,17 @@ export default async function ClientesPage({ params }: PageProps<"/[slug]/client
           Todavía no cargaste clientes. Con el nombre alcanza para empezar.
         </p>
       ) : (
-        <CustomerList basePath={basePath} customers={customers} />
+        <SearchableList
+          rows={customers.map(({ id, name, phone }) => ({
+            id,
+            href: `${basePath}/${id}`,
+            title: name,
+            detail: phone,
+          }))}
+          searchLabel="Buscar cliente"
+          placeholder="Buscar por nombre o teléfono"
+          emptyMessage="No hay clientes que coincidan."
+        />
       )}
     </>
   );

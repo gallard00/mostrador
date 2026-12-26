@@ -1,22 +1,19 @@
 import { z } from "zod";
 
 import { PAYMENT_METHODS, type PaymentMethod } from "@/app/[slug]/(privado)/caja/payment-methods";
-import { readText, validate, type FieldErrors } from "@/lib/forms";
-import { parseMoney } from "@/lib/money";
+import {
+  moneyField,
+  positiveMoneyField,
+  readText,
+  validate,
+  type FieldErrors,
+} from "@/lib/forms";
+import { parseQuantity } from "@/lib/products/quantity";
 import { isUuid } from "@/lib/uuid";
 
-const WRITE_AMOUNT = "Escribí el monto. Por ejemplo: 1.500.";
-
-const money = z.string().transform((text, context) => {
-  const amount = parseMoney(text);
-  if (amount !== null) return amount;
-  context.addIssue({ code: "custom", message: WRITE_AMOUNT });
-  return z.NEVER;
-});
-const payment = money.refine((amount) => amount > 0, "Tiene que ser más que cero.");
 const method = z.enum(PAYMENT_METHODS, "Elegí cómo te pagaron.");
 
-const cashCountSchema = z.object({ amount: money });
+const cashCountSchema = z.object({ amount: moneyField });
 
 export type CashCountErrors = FieldErrors<"amount">;
 
@@ -25,11 +22,20 @@ export function parseCashCount(formData: FormData) {
   return validate(cashCountSchema, { amount: readText(formData, "amount") });
 }
 
+// Las unidades llegan de los botones y siempre son enteras; el peso se escribe a mano.
+const itemQuantity = z.string().transform((text, context) => {
+  const quantity = parseQuantity(text, "kilo");
+  if (quantity) return quantity;
+  context.addIssue({ code: "custom", message: "Escribí cuánto pesa. Por ejemplo: 0,250." });
+  return z.NEVER;
+});
+
 const saleSchema = z.object({
-  amount: payment,
+  items: z.array(z.object({ productId: z.string().refine(isUuid), quantity: itemQuantity })),
+  amount: positiveMoneyField,
   method,
   // Solo llegan cuando se cobra con dos medios.
-  secondAmount: payment.optional(),
+  secondAmount: positiveMoneyField.optional(),
   secondMethod: method.optional(),
   customerId: z.string().refine(isUuid).optional(),
   description: z.string().max(200, "Usá hasta 200 letras.").optional(),
@@ -37,6 +43,7 @@ const saleSchema = z.object({
 
 export type SaleErrors = FieldErrors<keyof z.infer<typeof saleSchema>>;
 export type Sale = {
+  items: { productId: string; quantity: number }[];
   payments: { method: PaymentMethod; amount: number }[];
   customerId?: string;
   description?: string;
@@ -47,6 +54,7 @@ type ParsedSale = { data: Sale; errors: null } | { data: null; errors: SaleError
 export function parseSale(formData: FormData): ParsedSale {
   const isSplit = formData.has("secondAmount");
   const { data, errors } = validate(saleSchema, {
+    items: readItems(formData),
     amount: readText(formData, "amount"),
     method: readText(formData, "method"),
     secondAmount: isSplit ? readText(formData, "secondAmount") : undefined,
@@ -65,4 +73,12 @@ export function parseSale(formData: FormData): ParsedSale {
     payments.push({ method: secondMethod, amount: secondAmount });
   }
   return { data: { payments, ...details }, errors: null };
+}
+
+/** Cada producto llega como un `productId` y un `quantity`, en el mismo orden. */
+function readItems(formData: FormData) {
+  const quantities = formData.getAll("quantity");
+  return formData
+    .getAll("productId")
+    .map((productId, index) => ({ productId, quantity: quantities[index] }));
 }
