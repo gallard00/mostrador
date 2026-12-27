@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ModulePicker } from "@/app/(superadmin)/admin/_components/module-picker";
-import { OwnerAccessCard } from "@/app/(superadmin)/admin/_components/owner-access-card";
 import { createOrganization } from "@/app/(superadmin)/admin/nuevo/actions";
 import { parseNewOrganization } from "@/app/(superadmin)/admin/nuevo/schema";
+import { AccessCard } from "@/components/access-card";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -41,7 +41,7 @@ export function NewOrganization({ catalog }: NewOrganizationProps) {
         <h1 className="mt-4 mb-6 text-2xl font-semibold tracking-tight">
           {state.created.organizationName} ya está listo
         </h1>
-        <OwnerAccessCard access={state.created} />
+        <AccessCard access={state.created} />
         <Button asChild variant="ghost" size="lg" className="mt-4 w-full">
           <Link href="/admin">Volver a los negocios</Link>
         </Button>

@@ -63,7 +63,7 @@ El link y la contraseña se muestran una sola vez. Si se pierden, en la página 
 
 **Primer ingreso.** La cuenta nace con `must_change_password` en `app_metadata`. Mientras esté, `access-rules.ts` y `requireUser()` mandan a `/login/contrasena`.
 
-**La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para las cuentas y para las [reservas online](#cómo-funcionan-las-reservas-online). Las tablas se escriben con la sesión de quien ingresó, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production; en un preview, que no la tiene, `/la-vid/reservar` no abre.
+**La clave secreta.** Crear cuentas necesita `SUPABASE_SECRET_KEY`, que saltea la seguridad por fila. Solo la usa `src/lib/supabase/admin.ts`, para las cuentas (de dueños y de empleados) y para las [reservas online](#cómo-funcionan-las-reservas-online). Las tablas se escriben con la sesión de quien ingresó, así que las políticas siguen valiendo. En Vercel va como variable **Sensitive** de Production; en un preview, que no la tiene, no abren `/la-vid/reservar` ni los empleados.
 
 ## El link de cada negocio
 
@@ -72,13 +72,22 @@ El link y la contraseña se muestran una sola vez. Si se pierden, en la página 
 | Quién abre el link | Qué ve |
 | --- | --- |
 | Dueño o empleado | El inicio con sus módulos |
+| Un empleado al que le quitaron el acceso | "No encontramos este negocio" |
 | Dueño o empleado de un negocio suspendido | El aviso de suspensión |
 | El superadmin, si no es miembro | Un aviso y el acceso al panel |
 | Otro usuario, o un link que no existe | "No encontramos este negocio", igual en los dos casos |
 
 `/la-vid/reservar` es la excepción: es la página de reservas y la abre cualquiera, sin cuenta.
 
-La regla está en `src/lib/organizations/membership-rules.ts`. `requireOrganization(slug)` y `requireModule(slug, clave)` la aplican adentro de cada página y Server Action.
+La regla está en `src/lib/organizations/membership-rules.ts`. `requireOrganization(slug)`, `requireOwner(slug)` y `requireModule(slug, clave)` la aplican adentro de cada página y Server Action.
+
+### Empleados
+
+El dueño los maneja en `/la-vid/empleados`. No es un módulo: lo tienen todos los negocios, y solo lo ve el dueño.
+
+- **Sumar uno** funciona como el alta de un negocio: se crea la cuenta con una contraseña temporal y `add_employee` crea la membresía. Si eso falla, se borra la cuenta.
+- **Quitar el acceso** no borra nada: apaga `memberships.active`. Lo que registró sigue a su nombre y se le puede devolver. El corte es inmediato, aunque tenga la app abierta, porque `private.is_member()`, `private.is_org_admin()` y `private.has_module()` miran esa columna en cada consulta.
+- **Una cuenta, un negocio.** El dueño puede generarle otra contraseña a un empleado, así que una cuenta que también abre otro negocio, o el panel, no se puede sumar. `can_reset_employee_password` lo vuelve a controlar antes de usar la clave secreta.
 
 ### Agregar un módulo
 
@@ -100,7 +109,7 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 | `organizations` | Negocios | Sus miembros | Superadmin |
 | `modules` | Catálogo de módulos | Cualquiera con sesión | Solo una migración |
 | `organization_modules` | Módulos de cada negocio | Sus miembros | Superadmin |
-| `memberships` | Quién pertenece a cada negocio y con qué rol | Cada uno la suya; el admin, las de su negocio | Superadmin |
+| `memberships` | Quién pertenece a cada negocio y con qué rol | Cada uno la suya; el admin, las de su negocio | Superadmin; el dueño, solo a sus empleados, con `add_employee` y `set_employee_access` |
 
 | `customers` | Clientes | Sus miembros, con Clientes activo | Los mismos |
 | `cash_sessions` | Cada caja, desde que se abre hasta que se cierra | Sus miembros, con Caja activo | Se abre directo; se cierra con `close_cash_session` |
