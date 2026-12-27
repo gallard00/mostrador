@@ -3,16 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import type { PasswordResetState } from "@/components/password-reset-form";
 import { getAccounts, resetPassword } from "@/lib/auth/accounts";
 import { requireSuperadmin } from "@/lib/auth/session";
-import type { OwnerAccess } from "@/lib/organizations/access";
 import { getOrganization } from "@/lib/organizations/queries";
 import { getOrganizationUrl } from "@/lib/organizations/url";
 import { Constants } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveState = { saved?: boolean; message?: string };
-export type ResetPasswordState = { access?: OwnerAccess; message?: string };
 
 const TRY_AGAIN = "No pudimos guardar el cambio. Probá de nuevo en un momento.";
 
@@ -66,7 +65,7 @@ export async function changeStatus(
 export async function resetOwnerPassword(
   organizationId: string,
   ownerId: string,
-): Promise<ResetPasswordState> {
+): Promise<PasswordResetState> {
   await requireSuperadmin();
 
   const organization = await getOrganization(idSchema.parse(organizationId));

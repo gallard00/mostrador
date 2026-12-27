@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { MainMenu } from "@/app/[slug]/(privado)/_components/main-menu";
 import { Notice } from "@/app/[slug]/(privado)/_components/notice";
-import { buildMenu } from "@/app/[slug]/(privado)/_modules/menu";
+import { buildMenuFor } from "@/app/[slug]/(privado)/_modules/menu";
 import { MODULE_MANIFESTS } from "@/app/[slug]/(privado)/_modules/registry";
 import { LogoutButton } from "@/components/logout-button";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ async function OrganizationShell({ children, params }: OrganizationLayoutProps) 
           <LogoutButton />
         </div>
       </header>
-      <MainMenu homeHref={`/${slug}`} items={buildMenu(MODULE_MANIFESTS, organization)} />
+      <MainMenu homeHref={`/${slug}`} items={buildMenuFor(MODULE_MANIFESTS, organization)} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-6 pb-8 lg:pt-8">{children}</main>
     </div>
   );
