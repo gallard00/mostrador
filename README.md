@@ -100,6 +100,10 @@ Cada módulo es una carpeta en `src/app/[slug]/(privado)/`:
 
 Después se suma una línea en `_modules/registry.ts` y la fila del catálogo en una migración. Un test controla que el manifiesto y el catálogo coincidan.
 
+## Copias de seguridad
+
+Supabase Free no hace copias, así que las saca todos los días el repo privado [mostrador-backups](https://github.com/gallard00/mostrador-backups). Ahí está cómo restaurarlas. Copia los esquemas `public` y `private` y las cuentas: si una migración crea otro esquema, hay que sumarlo en su `backup.sh`.
+
 ## Tablas y permisos
 
 Las migraciones están en `supabase/migrations`: son como las de Flyway, archivos SQL que corren en orden y no se editan una vez aplicados. Para cambiar algo se crea otra con `npx supabase migration new nombre`, y después se corre `npm run db:reset`, `npm run db:test` y `npm run db:types`.
