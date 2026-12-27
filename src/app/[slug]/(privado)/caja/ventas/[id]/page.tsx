@@ -5,6 +5,7 @@ import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
 import { getSale } from "@/app/[slug]/(privado)/caja/queries";
 import { BackLink } from "@/components/back-link";
 import { ConfirmForm } from "@/components/confirm-form";
+import { DetailRow } from "@/components/detail-row";
 import { ResetOnVisit } from "@/components/reset-on-visit";
 import { formatDateTime } from "@/lib/dates";
 import { formatMoney, multiplyMoney } from "@/lib/money";
@@ -52,7 +53,7 @@ export default async function SalePage({ params }: PageProps<"/[slug]/caja/venta
       {sale.sale_items.length > 0 && (
         <dl aria-label="Productos" className="mt-6 divide-y rounded-lg border bg-card px-4">
           {sale.sale_items.map(({ product_id, name, unit, unit_price, quantity }) => (
-            <Row
+            <DetailRow
               key={product_id}
               label={`${formatQuantity(quantity, unit)} ${name}`}
               value={formatMoney(multiplyMoney(unit_price, quantity))}
@@ -62,10 +63,10 @@ export default async function SalePage({ params }: PageProps<"/[slug]/caja/venta
       )}
       <dl className="mt-6 divide-y rounded-lg border bg-card px-4">
         {sale.payments.map(({ method, amount }) => (
-          <Row key={method} label={PAYMENT_METHOD_LABEL[method]} value={formatMoney(amount)} />
+          <DetailRow key={method} label={PAYMENT_METHOD_LABEL[method]} value={formatMoney(amount)} />
         ))}
-        {sale.customers && <Row label="Cliente" value={sale.customers.name} />}
-        {sale.description && <Row label="Detalle" value={sale.description} />}
+        {sale.customers && <DetailRow label="Cliente" value={sale.customers.name} />}
+        {sale.description && <DetailRow label="Detalle" value={sale.description} />}
       </dl>
       {canVoid && (
         <div className="mt-8">
@@ -79,15 +80,6 @@ export default async function SalePage({ params }: PageProps<"/[slug]/caja/venta
           </ResetOnVisit>
         </div>
       )}
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4 py-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right break-words">{value}</dd>
     </div>
   );
 }

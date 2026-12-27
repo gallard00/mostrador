@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { describeDifference } from "@/app/[slug]/(privado)/caja/difference";
-import { parseCashCount, parseSale } from "@/app/[slug]/(privado)/caja/schema";
+import { parseCashCount, parseSale, parseWithdrawal } from "@/app/[slug]/(privado)/caja/schema";
 import { formatMoney } from "@/lib/money";
 import { MONEY_METHODS, PAYMENT_METHODS } from "@/lib/payments/methods";
 import { Constants } from "@/lib/supabase/database.types";
@@ -69,6 +69,17 @@ test("no se vende por cero, pero la caja puede abrir o cerrar en cero", () => {
   expect(parseSale(form({ amount: "0", method: "efectivo" })).errors?.amount).toMatch(/más que cero/);
   expect(parseCashCount(form({ amount: "0" })).data).toEqual({ amount: 0 });
   expect(parseCashCount(form({ amount: "" })).errors?.amount).toMatch(/Escribí el monto/);
+});
+
+test("un retiro lleva un monto y para qué fue", () => {
+  expect(parseWithdrawal(form({ amount: "5.000", description: " Panadero " })).data).toEqual({
+    amount: 5000,
+    description: "Panadero",
+  });
+  expect(parseWithdrawal(form({ amount: "0", description: " " })).errors).toEqual({
+    amount: "Tiene que ser más que cero.",
+    description: "Escribí para qué es.",
+  });
 });
 
 test("los medios de pago son los mismos que en la base", () => {

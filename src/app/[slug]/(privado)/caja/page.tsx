@@ -4,6 +4,7 @@ import { CashCountForm } from "@/app/[slug]/(privado)/caja/_components/cash-coun
 import { SaleForm } from "@/app/[slug]/(privado)/caja/_components/sale-form";
 import { SalesList } from "@/app/[slug]/(privado)/caja/_components/sales-list";
 import { SessionSummary } from "@/app/[slug]/(privado)/caja/_components/session-summary";
+import { WithdrawalsSection } from "@/app/[slug]/(privado)/caja/_components/withdrawals-section";
 import { openSession, registerSale } from "@/app/[slug]/(privado)/caja/actions";
 import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
 import {
@@ -100,9 +101,15 @@ async function OpenRegister({ organization, session }: OpenRegisterProps) {
             )}
           </section>
         )}
-        <Button asChild variant="outline" size="lg">
-          <Link href={`${basePath}/cerrar`}>Cerrar caja</Link>
-        </Button>
+        <WithdrawalsSection basePath={basePath} sessionId={session.id} />
+        <div className="grid grid-cols-2 gap-3">
+          <Button asChild variant="outline" size="lg">
+            <Link href={`${basePath}/retirar`}>Retirar efectivo</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href={`${basePath}/cerrar`}>Cerrar caja</Link>
+          </Button>
+        </div>
         <PastSessionsLink slug={organization.slug} />
       </div>
     </div>

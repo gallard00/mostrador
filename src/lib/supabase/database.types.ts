@@ -77,6 +77,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cash_withdrawals": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"description": string,"id": string,"organization_id": string,"session_id": string,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"description": string,"id"?: string,"organization_id": string,"session_id": string,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"organization_id"?: string,"session_id"?: string,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_withdrawals_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_withdrawals_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"closed_days": {
                   Row: {
                     "day": string,"organization_id": string
@@ -482,6 +508,9 @@ isOneToOne: false
               "expected_amount": number,"sales_count": number,"sales_total": number
             }[]
                            },
+"cash_session_withdrawn":
+{ Args: { "p_session_id": string }; Returns: number
+                           },
 "change_appointment_status":
 { Args: { "p_appointment_id": string,"p_status": Database["public"]['Enums']["appointment_status"] }; Returns: undefined
                            },
@@ -510,6 +539,9 @@ isOneToOne: false
                            },
 "register_sale":
 { Args: { "p_customer_id"?: string,"p_description"?: string,"p_items"?: Json,"p_organization_id": string,"p_payments": Json }; Returns: string
+                           },
+"register_withdrawal":
+{ Args: { "p_amount": number,"p_description": string,"p_organization_id": string }; Returns: undefined
                            },
 "report_appointments":
 { Args: { "p_from": string,"p_organization_id": string,"p_to": string }; Returns: {
@@ -555,6 +587,9 @@ isOneToOne: false
                            },
 "void_sale":
 { Args: { "p_sale_id": string }; Returns: undefined
+                           },
+"void_withdrawal":
+{ Args: { "p_withdrawal_id": string }; Returns: undefined
                            }
           }
           Enums: {

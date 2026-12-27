@@ -22,6 +22,21 @@ export function parseCashCount(formData: FormData) {
   return validate(cashCountSchema, { amount: readText(formData, "amount") });
 }
 
+const withdrawalSchema = z.object({
+  amount: positiveMoneyField,
+  description: z.string().min(1, "Escribí para qué es.").max(200, "Usá hasta 200 letras."),
+});
+
+export type WithdrawalErrors = FieldErrors<keyof z.infer<typeof withdrawalSchema>>;
+
+/** Efectivo que sale de la caja sin ser una venta. */
+export function parseWithdrawal(formData: FormData) {
+  return validate(withdrawalSchema, {
+    amount: readText(formData, "amount"),
+    description: readText(formData, "description"),
+  });
+}
+
 // Las unidades llegan de los botones y siempre son enteras; el peso se escribe a mano.
 const itemQuantity = z.string().transform((text, context) => {
   const quantity = parseQuantity(text, "kilo");

@@ -8,8 +8,10 @@ import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
 import {
   parseCashCount,
   parseSale,
+  parseWithdrawal,
   type CashCountErrors,
   type SaleErrors,
+  type WithdrawalErrors,
 } from "@/app/[slug]/(privado)/caja/schema";
 import { addMoney } from "@/lib/money";
 import { requireModule } from "@/lib/organizations/membership";
@@ -23,15 +25,18 @@ export type SaleState = {
   registered?: { id: string; collected: number; credited: number };
 };
 
+export type WithdrawalState = { errors?: WithdrawalErrors; message?: string };
+
 const TRY_AGAIN = "No pudimos guardar el cambio. Probá de nuevo en un momento.";
 const UNIQUE_VIOLATION = "23505";
 
-/** Los errores que levantan las funciones de la base (ver las migraciones de Caja, Productos y Fiado). */
+/** Los errores que levantan las funciones de la base (ver las migraciones de Caja, Productos, Fiado y Retiros). */
 const MESSAGE_BY_CODE: Record<string, string> = {
   MC001: "La caja ya está cerrada.",
   MC002: "Ese cliente ya no está en la lista. Elegí otro o cobrá sin cliente.",
   MC003: "Un producto ya no está en la lista. Sacalo de la venta y probá de nuevo.",
   MC004: "Elegí a quién le fiás.",
+  MC006: "No hay tanto efectivo en la caja. Revisá el monto.",
 };
 
 export async function openSession(
@@ -91,6 +96,42 @@ export async function voidSale(slug: string, saleId: string): Promise<{ message?
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("void_sale", { p_sale_id: saleId });
+  if (error) return { message: describeError(error) };
+
+  revalidateCaja(slug);
+  redirect(`/${slug}/caja`);
+}
+
+export async function registerWithdrawal(
+  slug: string,
+  _previous: WithdrawalState,
+  formData: FormData,
+): Promise<WithdrawalState> {
+  const organization = await requireModule(slug, manifest.key);
+  const { data, errors } = parseWithdrawal(formData);
+  if (errors) return { errors };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("register_withdrawal", {
+    p_organization_id: organization.id,
+    p_amount: data.amount,
+    p_description: data.description,
+  });
+  // También si falla: si otra persona retiró antes, la pantalla muestra lo que queda.
+  revalidateCaja(slug);
+  if (error) return { message: describeError(error) };
+
+  redirect(`/${slug}/caja`);
+}
+
+export async function voidWithdrawal(
+  slug: string,
+  withdrawalId: string,
+): Promise<{ message?: string }> {
+  await requireModule(slug, manifest.key);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("void_withdrawal", { p_withdrawal_id: withdrawalId });
   if (error) return { message: describeError(error) };
 
   revalidateCaja(slug);
