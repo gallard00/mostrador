@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { SalesSection } from "@/app/[slug]/(privado)/caja/_components/sales-section";
 import { SessionSummary } from "@/app/[slug]/(privado)/caja/_components/session-summary";
+import { WithdrawalsSection } from "@/app/[slug]/(privado)/caja/_components/withdrawals-section";
 import { manifest } from "@/app/[slug]/(privado)/caja/manifest";
 import { getSession, getSessionTotals } from "@/app/[slug]/(privado)/caja/queries";
 import { BackLink } from "@/components/back-link";
@@ -25,9 +26,12 @@ export default async function PastSessionPage({
         Del {formatDateTime(session.opened_at)} al {formatDateTime(session.closed_at)}
       </p>
       <SessionSummary session={session} totals={totals} />
-      <div className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold">Ventas</h2>
-        <SalesSection basePath={`/${slug}/caja`} sessionId={session.id} />
+      <div className="mt-8 grid grid-cols-1 gap-8">
+        <WithdrawalsSection basePath={`/${slug}/caja`} sessionId={session.id} />
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">Ventas</h2>
+          <SalesSection basePath={`/${slug}/caja`} sessionId={session.id} />
+        </section>
       </div>
     </div>
   );

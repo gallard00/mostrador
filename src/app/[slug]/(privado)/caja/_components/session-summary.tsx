@@ -29,6 +29,9 @@ export function SessionSummary({ session, totals }: SessionSummaryProps) {
       )}
       <dl className="mt-4 grid gap-1.5 border-t pt-4">
         <Row label="Efectivo al abrir" value={formatMoney(session.opening_amount)} />
+        {totals.withdrawn > 0 && (
+          <Row label="Retiros" value={formatMoney(-totals.withdrawn)} />
+        )}
         <Row
           label={session.closed_at ? "Tenía que haber" : "Tiene que haber en la caja"}
           value={formatMoney(totals.expected_amount)}

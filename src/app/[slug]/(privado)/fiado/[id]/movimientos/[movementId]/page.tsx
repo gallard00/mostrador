@@ -7,6 +7,7 @@ import { getAccount, getMovement } from "@/app/[slug]/(privado)/fiado/queries";
 import { REASON_LABEL } from "@/app/[slug]/(privado)/fiado/reasons";
 import { BackLink } from "@/components/back-link";
 import { ConfirmForm } from "@/components/confirm-form";
+import { DetailRow } from "@/components/detail-row";
 import { ResetOnVisit } from "@/components/reset-on-visit";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/dates";
@@ -48,10 +49,10 @@ export default async function MovementPage({
         </p>
       )}
       <dl className="mt-6 divide-y rounded-lg border bg-card px-4">
-        <Row label="Qué fue" value={REASON_LABEL[reason]} />
-        {method && <Row label="Cómo pagó" value={PAYMENT_METHOD_LABEL[method]} />}
-        {items && <Row label="Productos" value={items} />}
-        {description && <Row label="Detalle" value={description} />}
+        <DetailRow label="Qué fue" value={REASON_LABEL[reason]} />
+        {method && <DetailRow label="Cómo pagó" value={PAYMENT_METHOD_LABEL[method]} />}
+        {items && <DetailRow label="Productos" value={items} />}
+        {description && <DetailRow label="Detalle" value={description} />}
       </dl>
       {sale_id && organization.enabledModules.includes("caja") && (
         <Button asChild variant="outline" size="lg" className="mt-6 w-full">
@@ -74,15 +75,6 @@ export default async function MovementPage({
           </ResetOnVisit>
         </div>
       )}
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4 py-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right break-words">{value}</dd>
     </div>
   );
 }

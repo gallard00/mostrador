@@ -114,6 +114,7 @@ Las migraciones están en `supabase/migrations`: son como las de Flyway, archivo
 | `customers` | Clientes | Sus miembros, con Clientes activo | Los mismos |
 | `cash_sessions` | Cada caja, desde que se abre hasta que se cierra | Sus miembros, con Caja activo | Se abre directo; se cierra con `close_cash_session` |
 | `sales`, `payments` y `sale_items` | Ventas, cómo se cobró cada una y qué productos llevó | Sus miembros, con Caja activo | Solo `register_sale` y `void_sale` |
+| `cash_withdrawals` | El efectivo que se sacó de cada caja y para qué | Sus miembros, con Caja activo | Solo `register_withdrawal` y `void_withdrawal` |
 | `products` | Productos y su precio, por unidad o por kilo | Sus miembros, con Productos activo | Los mismos |
 | `stock_levels` | Cuánto hay de cada producto | Sus miembros, con Stock activo | `count_stock`, `add_stock` y las ventas; el aviso de poco stock, directo |
 | `stock_movements` | Por qué cambió cada cantidad | Sus miembros, con Stock activo | Se escribe sola con cada cambio |
@@ -135,6 +136,7 @@ Las ventas no se pueden escribir directo en la tabla: pasan por funciones de Pos
 
 - **Vender** (`register_sale`) guarda la venta, sus cobros y sus productos en la caja abierta. El total es la suma de los cobros y la hace la base. Puede no coincidir con los productos: hay descuentos y cosas sin cargar.
 - **Anular** (`void_sale`) la marca como anulada y deja de sumar. Solo el dueño, y solo con la caja abierta.
+- **Retirar** (`register_withdrawal`) anota efectivo que sale sin ser una venta, como un pago a un proveedor. Baja el efectivo que tiene que haber, no lo vendido, y no deja sacar más de lo que hay. Lo puede hacer un empleado; anularlo (`void_withdrawal`), solo el dueño y con la caja abierta.
 - **Cerrar** (`close_cash_session`) guarda el efectivo que tenía que haber, el que se contó y la diferencia. Después no cambia más.
 
 Vender y cerrar bloquean la fila de la caja (`for share` y `for update`, como un `@Lock` de JPA): si alguien cobra mientras otro cierra, la venta entra antes del cierre o se rechaza, pero nunca queda afuera de la cuenta. Un índice único impide que un negocio tenga dos cajas abiertas.
