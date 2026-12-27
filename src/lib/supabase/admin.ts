@@ -7,7 +7,8 @@ import type { Database } from "@/lib/supabase/database.types";
 
 /**
  * Cliente con la clave secreta: saltea la seguridad por fila. Tiene dos usos:
- * - Administrar cuentas (`auth.admin`), siempre después de `requireSuperadmin()` o de
+ * - Administrar cuentas (`auth.admin`), siempre después de controlar el permiso:
+ *   `requireSuperadmin()`, `requireOwner()` sobre los empleados de su negocio, o
  *   `getCurrentUser()` sobre la propia cuenta.
  * - Las reservas online, donde no hay sesión. Solo llama a las funciones de Postgres de
  *   esa página, que controlan que el negocio tome reservas.

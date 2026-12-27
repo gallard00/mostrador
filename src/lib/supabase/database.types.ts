@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
+                    "active": boolean,"created_at": string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
+                    "active"?: boolean,"created_at"?: string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"organization_id"?: string,"role"?: Database["public"]['Enums']["membership_role"],"user_id"?: string
+                    "active"?: boolean,"created_at"?: string,"organization_id"?: string,"role"?: Database["public"]['Enums']["membership_role"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -472,6 +472,9 @@ isOneToOne: false
             "add_credit":
 { Args: { "p_amount": number,"p_customer_id": string,"p_description"?: string }; Returns: undefined
                            },
+"add_employee":
+{ Args: { "p_organization_id": string,"p_user_id": string }; Returns: undefined
+                           },
 "add_stock":
 { Args: { "p_product_id": string,"p_quantity": number }; Returns: undefined
                            },
@@ -492,6 +495,9 @@ isOneToOne: false
 { Args: { "p_service_id": string,"p_slug": string }; Returns: {
               "starts_at": string
             }[]
+                           },
+"can_reset_employee_password":
+{ Args: { "p_organization_id": string,"p_user_id": string }; Returns: boolean
                            },
 "cash_session_credit_payments":
 { Args: { "p_session_id": string }; Returns: {
@@ -578,6 +584,9 @@ isOneToOne: false
                            },
 "save_booking_settings":
 { Args: { "p_capacity": number,"p_hours": Json,"p_online_enabled": boolean,"p_organization_id": string }; Returns: undefined
+                           },
+"set_employee_access":
+{ Args: { "p_active": boolean,"p_organization_id": string,"p_user_id": string }; Returns: undefined
                            },
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_organization_id": string }; Returns: undefined

@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { StatusBadge } from "@/app/(superadmin)/admin/_components/status-badge";
+import { resetOwnerPassword } from "@/app/(superadmin)/admin/negocios/[id]/actions";
 import { ModulesForm } from "@/app/(superadmin)/admin/negocios/[id]/modules-form";
-import { OwnerPasswordForm } from "@/app/(superadmin)/admin/negocios/[id]/owner-password-form";
 import { StatusForm } from "@/app/(superadmin)/admin/negocios/[id]/status-form";
 import { BackLink } from "@/components/back-link";
+import { PasswordResetForm } from "@/components/password-reset-form";
 import { getAccounts } from "@/lib/auth/accounts";
 import { requireSuperadmin } from "@/lib/auth/session";
 import { BUSINESS_TYPE_INFO } from "@/lib/organizations/business-types";
@@ -63,7 +64,11 @@ export default async function OrganizationPage({
             <li key={owner.id}>
               {owner.name && <p className="font-medium">{owner.name}</p>}
               <p className="break-all text-muted-foreground">{owner.email}</p>
-              <OwnerPasswordForm organizationId={organization.id} ownerId={owner.id} />
+              <div className="mt-3">
+                <PasswordResetForm
+                  action={resetOwnerPassword.bind(null, organization.id, owner.id)}
+                />
+              </div>
             </li>
           ))}
         </ul>

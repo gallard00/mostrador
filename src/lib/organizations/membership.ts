@@ -53,6 +53,13 @@ export async function requireOrganization(slug: string) {
   return organization;
 }
 
+/** Llamarla en las páginas y Server Actions que son solo del dueño. */
+export async function requireOwner(slug: string) {
+  const organization = await requireOrganization(slug);
+  if (organization.role !== "admin") notFound();
+  return organization;
+}
+
 /** Llamarla en el layout, en cada página y en cada Server Action de un módulo. */
 export async function requireModule(slug: string, moduleKey: string) {
   const organization = await getOrganizationBySlug(slug);

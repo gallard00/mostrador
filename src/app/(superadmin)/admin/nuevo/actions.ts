@@ -9,14 +9,14 @@ import {
 } from "@/app/(superadmin)/admin/nuevo/schema";
 import { createAccount, deleteAccount } from "@/lib/auth/accounts";
 import { requireSuperadmin } from "@/lib/auth/session";
-import type { OwnerAccess } from "@/lib/organizations/access";
+import type { AccountAccess } from "@/lib/organizations/access";
 import { getOrganizationUrl } from "@/lib/organizations/url";
 import { createClient } from "@/lib/supabase/server";
 
 export type NewOrganizationState = {
   errors?: NewOrganizationErrors;
   message?: string;
-  created?: OwnerAccess;
+  created?: AccountAccess;
 };
 
 const UNEXPECTED_ERROR = "No pudimos crear el negocio. Probá de nuevo en un momento.";
